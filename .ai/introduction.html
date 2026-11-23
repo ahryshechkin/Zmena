@@ -6,7 +6,7 @@
     <title>Zmena - SQL Schema Evolution from Git History</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -36,8 +36,26 @@
             --violet: #b48cff;
             --cyan: #4dd4e6;
 
+            --diff-muted: #8f9ab3;
+            --fragment-bg: #0f1522;
+            --pipeline-source: #f4a261;
+            --pipeline-process: #2a9d8f;
+            --pipeline-end: #457b9d;
+            --red-deep: #b84848;
+            --green-deep: #26a36c;
+
+            --cyan-soft: rgba(77,212,230,.12);
+            --cyan-border: rgba(77,212,230,.35);
+            --cyan-line: rgba(77,212,230,.45);
+            --red-wash: rgba(233,69,96,.09);
+            --yellow-wash: rgba(220,220,170,.09);
+            --violet-border: rgba(180,140,255,.45);
+            --green-border: rgba(62,207,142,.45);
+            --panel-shadow: 0 12px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+
             --f-head: "Space Grotesk", "Segoe UI", sans-serif;
             --f-mono: "JetBrains Mono", Consolas, monospace;
+            --f-code: 'Fira Code', Consolas, monospace;
 
             --row-h: 28px;
         }
@@ -48,7 +66,8 @@
             color: var(--text-primary);
             overflow: hidden;
             height: 100vh;
-            width: 100vw;
+            height: 100dvh;
+            width: 100%;
         }
 
         .presentation {
@@ -82,9 +101,17 @@
             transform: translateX(-100%);
         }
 
+        .slide:not(.active) {
+            pointer-events: none;
+        }
+
         .slide-content {
             max-width: 1200px;
             width: 100%;
+            max-height: 100%;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         h1, h2 {
@@ -153,7 +180,7 @@
             color: var(--info);
             padding: 3px 8px;
             border-radius: 4px;
-            font-family: 'Fira Code', 'Consolas', monospace;
+            font-family: var(--f-code);
             font-size: 0.9em;
         }
 
@@ -166,11 +193,15 @@
             flex-wrap: wrap;
         }
 
-        .layer-box {
+        .layer-box,
+        .tech-card {
             background: var(--bg-secondary);
             border: 2px solid var(--accent);
             border-radius: 12px;
             padding: 25px 30px;
+        }
+
+        .layer-box {
             min-width: 200px;
             text-align: center;
             transition: all 0.3s ease;
@@ -234,12 +265,6 @@
             margin-top: 30px;
         }
 
-        .tech-card {
-            background: var(--bg-secondary);
-            border-radius: 12px;
-            padding: 25px 30px;
-            border: 2px solid var(--accent);
-        }
 
         .tech-card h4 {
             color: var(--success);
@@ -264,6 +289,7 @@
         }
 
         .nav-dot {
+            position: relative;
             width: 12px;
             height: 12px;
             border-radius: 50%;
@@ -271,6 +297,18 @@
             cursor: pointer;
             transition: all 0.3s ease;
             border: none;
+        }
+
+        .nav-dot::after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+        }
+
+        .nav-dot:focus-visible {
+            outline: 2px solid var(--info);
+            outline-offset: 6px;
         }
 
         .nav-dot.active {
@@ -313,10 +351,15 @@
             flex-wrap: wrap;
         }
 
-        .example-card {
+        .example-card,
+        .abstraction-card,
+        .workflow-card {
             background: var(--bg-secondary);
             border-left: 4px solid var(--highlight);
             border-radius: 4px;
+        }
+
+        .example-card {
             padding: 15px 20px;
             flex: 1;
             min-width: 180px;
@@ -338,9 +381,6 @@
         }
 
         .abstraction-card {
-            background: var(--bg-secondary);
-            border-left: 4px solid var(--highlight);
-            border-radius: 4px;
             padding: 20px;
         }
 
@@ -392,19 +432,19 @@
         }
 
         .pipeline-block.start-source {
-            border-left-color: #f4a261;
+            border-left-color: var(--pipeline-source);
         }
 
         .pipeline-block.start-test {
-            border-left-color: #f4a261;
+            border-left-color: var(--pipeline-source);
         }
 
         .pipeline-block.process {
-            border-left-color: #2a9d8f;
+            border-left-color: var(--pipeline-process);
         }
 
         .pipeline-block.end {
-            border-left-color: #457b9d;
+            border-left-color: var(--pipeline-end);
         }
 
         .source-row {
@@ -425,21 +465,18 @@
         }
 
         .workflow-card {
-            background: var(--bg-secondary);
-            border-left: 4px solid var(--highlight);
-            border-radius: 4px;
             padding: 16px 20px;
             flex: 1;
         }
 
-        .workflow-card .wf-name {
+        .workflow-card .workflow-name {
             font-size: 1.1rem;
             font-weight: 600;
             color: var(--highlight);
             margin-bottom: 10px;
         }
 
-        .workflow-card .wf-chain {
+        .workflow-card .workflow-chain {
             display: flex;
             align-items: center;
             gap: 6px;
@@ -448,59 +485,36 @@
             line-height: 1.4;
         }
 
-        .workflow-card .wf-chain .wf-step {
+        .workflow-card .workflow-chain .workflow-step {
             color: var(--text-secondary);
             font-size: 0.85rem;
             white-space: nowrap;
         }
 
-        .workflow-card .wf-chain .wf-arrow {
+        .workflow-card .workflow-chain .workflow-arrow {
             color: var(--text-secondary);
             font-size: 0.85rem;
-        }
-
-        @media (max-width: 768px) {
-            .slide {
-                padding: 40px 20px;
-            }
-
-            h1, h2 {
-                font-size: 1.8rem;
-            }
-
-            p, ul {
-                font-size: 1rem;
-            }
-
-            .abstraction-cards {
-                grid-template-columns: 1fr;
-            }
-
-            .architecture-diagram, .pipeline-flow {
-                flex-direction: column;
-            }
-
-            .pipeline-diagram {
-                gap: 5px;
-            }
-
-            .pipeline-block {
-                width: 240px;
-                height: 70px;
-            }
-
-            .source-row {
-                flex-direction: row;
-            }
-
-            .workflow-cards {
-                flex-direction: column;
-            }
         }
 
         .highlight {
             color: var(--highlight);
             font-weight: 600;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .hypotheses-heading .step-index {
+            font-style: italic;
         }
 
         .scenario-subtitle {
@@ -514,7 +528,7 @@
             background: var(--term);
             border: 2px solid var(--accent);
             border-radius: 14px;
-            box-shadow: 0 12px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+            box-shadow: var(--panel-shadow);
             overflow: hidden;
             margin-bottom: 40px;
         }
@@ -545,17 +559,19 @@
             overflow: hidden;
             vertical-align: middle;
         }
-        .scenario-diff .r { text-align: right; }
-        .scenario-diff .n { text-align: right; color: var(--dim); }
-        .scenario-diff tr.eq td { color: #8f9ab3; }
-        .scenario-diff tr.eq td.act { color: var(--dim); }
-        .scenario-diff tr.del td:not(.sem) { background: rgba(233,69,96,.09); color: var(--red); }
-        .scenario-diff tr.rep td:not(.sem) { background: rgba(220,220,170,.09); color: var(--yellow); }
-        .scenario-diff tr.del td.act, .scenario-diff tr.rep td.act { box-shadow: inset 3px 0 0 currentColor; }
-        .scenario-diff tr.del td.n, .scenario-diff tr.rep td.n { opacity: .75; }
-        .scenario-diff td.frag { font-weight: 700; }
-        .scenario-diff td.arrows { position: relative; padding: 0; background: none !important; }
-        .scenario-diff td.arrows svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .scenario-diff .align-right { text-align: right; }
+        .scenario-diff .line-number { text-align: right; color: var(--dim); }
+        .scenario-diff tr.diff-equal td { color: var(--diff-muted); }
+        .scenario-diff tr.diff-equal td.diff-action { color: var(--dim); }
+        .scenario-diff tr.diff-delete td:not(.semantic-cell) { background: var(--red-wash); color: var(--red); }
+        .scenario-diff tr.diff-replace td:not(.semantic-cell) { background: var(--yellow-wash); color: var(--yellow); }
+        .scenario-diff tr.diff-delete td.diff-action, .scenario-diff tr.diff-replace td.diff-action { box-shadow: inset 3px 0 0 currentColor; }
+        .scenario-diff tr.diff-delete td.line-number, .scenario-diff tr.diff-replace td.line-number { opacity: .75; }
+        .scenario-diff td.changed-fragment { font-weight: 700; }
+        .scenario-diff td.arrow-cell { position: relative; padding: 0; background: none !important; }
+        .scenario-diff td.arrow-cell svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .scenario-diff .arrow-head { fill: var(--cyan); }
+        .scenario-diff .arrow-line { fill: none; stroke: var(--cyan); stroke-width: 2; }
 
         .diff-badge {
             display: inline-flex;
@@ -568,8 +584,8 @@
             letter-spacing: .04em;
             line-height: 1;
         }
-        .diff-badge.move { color: #4dd4e6; background: rgba(77,212,230,.12); border: 1px solid rgba(77,212,230,.35); }
-        .diff-badge.rename { color: #4dd4e6; background: rgba(77,212,230,.12); border: 1px solid rgba(77,212,230,.35); }
+        .diff-badge.move { color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--cyan-border); }
+        .diff-badge.rename { color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--cyan-border); }
 
         .verdict-compare {
             display: flex;
@@ -591,13 +607,13 @@
             min-width: 0;
         }
         .verdict-source { min-width: 160px; }
-        .verdict-source .who {
+        .verdict-source .verdict-name {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             font-weight: 600;
             font-size: 1.1rem;
             color: var(--highlight);
         }
-        .verdict-source .who small {
+        .verdict-source .verdict-name small {
             display: block;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             font-weight: 400;
@@ -612,7 +628,7 @@
             gap: 8px;
             flex: 1;
         }
-        .verdict-operations .op {
+        .verdict-operations .operation-chip {
             display: inline-block;
             padding: 3px 8px;
             border-radius: 6px;
@@ -624,7 +640,7 @@
             white-space: nowrap;
             color: var(--text-primary);
         }
-        .verdict-panel.smart .verdict-operations {
+        .verdict-panel.semantic-engine .verdict-operations {
             flex-direction: column;
             align-items: flex-start;
         }
@@ -655,16 +671,16 @@
             background: var(--panel-2);
             border: 1px solid var(--line);
         }
-        .component-card.c1 { border-top: 3px solid var(--cyan); }
-        .component-card.c2 { border-top: 3px solid var(--green); }
-        .component-card .ttl {
+        .component-card.component-one { border-top: 3px solid var(--cyan); }
+        .component-card.component-two { border-top: 3px solid var(--green); }
+        .component-card .component-title {
             font-family: var(--f-mono);
             font-size: 12px;
             color: var(--text-secondary);
             margin-bottom: 8px;
         }
-        .component-card.c1 .ttl b { color: var(--cyan); }
-        .component-card.c2 .ttl b { color: var(--green); }
+        .component-card.component-one .component-title b { color: var(--cyan); }
+        .component-card.component-two .component-title b { color: var(--green); }
         .hypothesis-line {
             display: grid;
             grid-template-columns: 140px 1fr 18px 1fr;
@@ -678,14 +694,14 @@
         .fragment-chip {
             padding: 3px 8px;
             border-radius: 5px;
-            background: #0f1522;
+            background: var(--fragment-bg);
             border: 1px solid var(--line);
             white-space: nowrap;
             text-align: center;
         }
         .fragment-chip small { color: var(--dim); font-size: 11px; }
-        .fragment-chip.stub { color: var(--dim); border-style: dashed; }
-        .hypothesis-line .a { color: var(--dim); text-align: center; }
+        .fragment-chip.empty-fragment { color: var(--dim); border-style: dashed; }
+        .hypothesis-line .relation-arrow { color: var(--dim); text-align: center; }
         .merge-note { font-family: var(--f-mono); font-size: 11.5px; color: var(--text-secondary); margin-top: 6px; }
         .decision-card {
             background: var(--panel);
@@ -696,8 +712,8 @@
             flex-direction: column;
             gap: 9px;
         }
-        .decision-card.c1 { border-left: 4px solid var(--cyan); }
-        .decision-card.c2 { border-left: 4px solid var(--green); }
+        .decision-card.component-one { border-left: 4px solid var(--cyan); }
+        .decision-card.component-two { border-left: 4px solid var(--green); }
         .decision-heading {
             display: flex;
             justify-content: space-between;
@@ -716,8 +732,8 @@
             background: var(--panel-2);
             color: var(--dim);
         }
-        .candidate-link .a { margin: 0 8px; }
-        .candidate-link .sc { font-weight: 700; }
+        .candidate-link .relation-arrow { margin: 0 8px; }
+        .candidate-link .candidate-score { font-weight: 700; }
         .winning-link {
             border-radius: 10px;
             padding: 10px 14px;
@@ -725,24 +741,24 @@
             font-family: var(--f-mono);
             font-size: 14px;
         }
-        .c1 .winning-link { border: 1px solid rgba(77,212,230,.45); }
-        .c2 .winning-link { border: 1px solid rgba(62,207,142,.45); }
-        .winning-link .top {
+        .component-one .winning-link { border: 1px solid var(--cyan-line); }
+        .component-two .winning-link { border: 1px solid var(--green-border); }
+        .winning-link .winner-summary {
             display: flex;
             align-items: center;
             gap: 12px;
             margin-bottom: 8px;
         }
-        .winning-link .top .pair { font-weight: 700; }
-        .winning-link .top .pair .a { margin: 0 8px; color: var(--dim); }
-        .winning-link .top .total {
+        .winning-link .winner-summary .candidate-pair { font-weight: 700; }
+        .winning-link .winner-summary .candidate-pair .relation-arrow { margin: 0 8px; color: var(--dim); }
+        .winning-link .winner-summary .winner-score {
             margin-left: auto;
             font-family: var(--f-head);
             font-size: 24px;
             font-weight: 700;
         }
-        .c1 .winning-link .total { color: var(--cyan); }
-        .c2 .winning-link .total { color: var(--green); }
+        .component-one .winning-link .winner-score { color: var(--cyan); }
+        .component-two .winning-link .winner-score { color: var(--green); }
         .evidence-row {
             display: grid;
             grid-template-columns: 52px 110px 150px 1fr 84px;
@@ -750,16 +766,16 @@
             gap: 10px;
             padding: 3px 0;
         }
-        .evidence-row .v { text-align: right; font-weight: 700; }
-        .evidence-row.pos .v { color: var(--green); }
-        .evidence-row.neg .v { color: var(--red); }
-        .evidence-row .nb { display: flex; justify-content: flex-end; }
-        .evidence-row .pb { border-left: 1px solid var(--dim); height: 16px; display: flex; align-items: center; }
-        .evidence-row .nb span, .evidence-row .pb span { display: block; height: 8px; border-radius: 99px; }
-        .evidence-row .nb span { background: linear-gradient(270deg, var(--red), #b84848); }
-        .evidence-row .pb span { background: linear-gradient(90deg, #26a36c, var(--green)); }
-        .evidence-row .name { color: var(--text-primary); white-space: nowrap; }
-        .evidence-row .kind {
+        .evidence-row .score-value { text-align: right; font-weight: 700; }
+        .evidence-row.score-positive .score-value { color: var(--green); }
+        .evidence-row.score-negative .score-value { color: var(--red); }
+        .evidence-row .negative-bar { display: flex; justify-content: flex-end; }
+        .evidence-row .positive-bar { border-left: 1px solid var(--dim); height: 16px; display: flex; align-items: center; }
+        .evidence-row .negative-bar span, .evidence-row .positive-bar span { display: block; height: 8px; border-radius: 99px; }
+        .evidence-row .negative-bar span { background: linear-gradient(270deg, var(--red), var(--red-deep)); }
+        .evidence-row .positive-bar span { background: linear-gradient(90deg, var(--green-deep), var(--green)); }
+        .evidence-row .evidence-name { color: var(--text-primary); white-space: nowrap; }
+        .evidence-row .evidence-kind {
             font-size: 11px;
             text-align: center;
             padding: 2px 6px;
@@ -767,7 +783,7 @@
             color: var(--text-secondary);
             border: 1px solid var(--line);
         }
-        .evidence-row .kind.lens { color: var(--violet); border-color: rgba(180,140,255,.45); }
+        .evidence-row .evidence-kind.evidence-kind--lens { color: var(--violet); border-color: var(--violet-border); }
         .analysis-note {
             font-size: 13px;
             color: var(--text-secondary);
@@ -776,35 +792,241 @@
         }
         .analysis-note code { font-family: var(--f-mono); color: var(--text-primary); }
 
+        .intro-lead {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .intro-text {
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 800px;
+        }
+
+        .section-intro {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .compact-list {
+            font-size: 1.1rem;
+            padding-left: 0;
+        }
+
+        .success-code {
+            color: var(--success);
+        }
+
+        .section-gap {
+            margin-top: 30px;
+        }
+
+        .inline-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-diff col.diff-col-action { width: 92px; }
+        .scenario-diff col.diff-col-number { width: 44px; }
+        .scenario-diff col.diff-col-arrows { width: 76px; }
+        .scenario-diff col.diff-col-semantic { width: 110px; }
+
+        .score-bar[data-score="-1.2"] { width: 66px; }
+        .score-bar[data-score="+2.0"] { width: 110px; }
+        .score-bar[data-score="+0.9"] { width: 50px; }
+        .score-bar[data-score="+0.6"] { width: 33px; }
+        .score-bar[data-score="+1.0"] { width: 55px; }
+
+        .decision-card + .decision-card {
+            margin-top: 16px;
+        }
+
+        .badges--spaced {
+            margin-bottom: 40px;
+        }
+
+        .tech-summary {
+            margin-top: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tech-summary-column {
+            text-align: center;
+        }
+
+        .qr-frame {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .repo-link {
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+
+        .repo-link a {
+            color: var(--info);
+            text-decoration: none;
+        }
+
+        .integration-copy {
+            font-size: 1.2rem;
+            max-width: 300px;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 20px;
+            }
+
+            h1, h2 {
+                font-size: 1.8rem;
+            }
+
+            p, ul {
+                font-size: 1rem;
+            }
+
+            .slide-content {
+                padding-bottom: 48px;
+            }
+
+            .abstraction-cards,
+            .analysis-layout,
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .architecture-diagram,
+            .pipeline-flow,
+            .verdict-compare {
+                flex-direction: column;
+            }
+
+            .verdict-panel {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tech-summary {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .pipeline-diagram {
+                gap: 5px;
+            }
+
+            .pipeline-block {
+                width: 240px;
+                height: 70px;
+            }
+
+            .source-row {
+                flex-direction: row;
+            }
+
+            .workflow-cards {
+                flex-direction: column;
+            }
+
+            .workflow-chain {
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+
+            .terminal-table-wrap {
+                overflow-x: auto;
+            }
+
+            table.scenario-diff {
+                min-width: 680px;
+            }
+
+            .evidence-row {
+                grid-template-columns: 52px minmax(60px, 1fr) minmax(60px, 1fr);
+            }
+
+            .evidence-row .evidence-name,
+            .evidence-row .evidence-kind {
+                grid-column: 1 / -1;
+                justify-self: start;
+                white-space: normal;
+            }
+
+            .navigation,
+            .slide-number {
+                bottom: 16px;
+            }
+
+            .key-hint,
+            .brand {
+                bottom: 44px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slide,
+            .nav-dot,
+            .layer-box {
+                transition: none;
+            }
+
+            .slide,
+            .slide.active,
+            .slide.prev {
+                transform: none;
+            }
+
+            .slide {
+                visibility: hidden;
+            }
+
+            .slide.active {
+                visibility: visible;
+            }
+        }
+
     </style>
 </head>
 <body>
-    <div class="presentation">
-        <div class="slide active" data-slide="0">
+    <main class="presentation">
+        <section class="slide active" data-slide="0">
             <div class="slide-content">
                 <h1>Zmena</h1>
-                <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 30px;">
+                <p class="intro-lead">
                     SQL schema evolution from Git history
                 </p>
-                <p style="font-size: 1.4rem; color: var(--text-secondary); line-height: 1.6; max-width: 800px;">
+                <p class="intro-text">
                     Zmena understands how a SQL schema evolves in Git and turns DDL diffs
                     into <span class="highlight">semantically meaningful SQL migrations</span>
                 </p>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="1">
+        <section class="slide" data-slide="1">
             <div class="slide-content">
                 <h2>Problem</h2>
-                <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+                <p class="section-intro">
                     Writing SQL migrations by hand... again?
                 </p>
-                <ul style="font-size: 1.1rem; padding-left: 0;">
+                <ul class="compact-list">
                     <li>Multiple environments require consistent schema changes</li>
                     <li>Multiple releases need versioned migration scripts</li>
-                    <li>Endless <code style="color: var(--success);">ALTER TABLE</code> statements written manually</li>
+                    <li>Endless <code class="success-code">ALTER TABLE</code> statements written manually</li>
                 </ul>
-                <div style="margin-top: 30px;">
+                <div class="section-gap">
                     <h3>Semantic Ambiguity</h3>
                     <div class="example-cards">
                         <div class="example-card">
@@ -825,21 +1047,21 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="2">
+        <section class="slide" data-slide="2">
             <div class="slide-content">
                 <h2>Solution</h2>
-                <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+                <p class="section-intro">
                     The tool requires no custom migration language.
                 </p>
-                <ul style="font-size: 1.1rem;">
+                <ul class="compact-list">
                     <li>Treats files in Git as the source of truth</li>
                     <li>Parses DDL scripts from commit history</li>
                     <li>Detects column correspondence</li>
                     <li>Generates dialect-specific SQL migrations</li>
                 </ul>
-                <div style="margin-top: 30px;">
+                <div class="section-gap">
                     <h3>Migration Quality</h3>
                     <div class="pipeline-flow">
                         <div class="pipeline-step">
@@ -857,12 +1079,12 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="3">
+        <section class="slide" data-slide="3">
             <div class="slide-content">
                 <h2>Architecture</h2>
-                <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">Three-layer architecture with strict dependency direction.</p>
+                <p class="section-intro">Three-layer architecture with strict dependency direction.</p>
                 <div class="architecture-diagram">
                     <div class="layer-box">
                         <h3>Infrastructure</h3>
@@ -879,7 +1101,7 @@
                         <p>Interprets schema changes</p>
                     </div>
                 </div>
-                <div style="margin-top: 30px;">
+                <div class="section-gap">
                     <h3>Building Blocks</h3>
                     <div class="abstraction-cards">
                         <div class="abstraction-card">
@@ -901,12 +1123,12 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="4">
+        <section class="slide" data-slide="4">
             <div class="slide-content">
                 <h2>Orchestration</h2>
-                <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+                <p class="section-intro">
                     Pipelines combine into different chains orchestrated by workflows.
                     The green pipelines form a strict chain (DC &rarr; SI &rarr; SE &rarr; MF)
                     that cannot have gaps in the middle but may be shortened at either end.
@@ -924,7 +1146,7 @@
                             <p>Provides before-and-after<br>SQL scenarios</p>
                         </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="inline-row">
                         <div class="pipeline-block process">
                             <h4>Delta Crawler</h4>
                             <p>Finds changed files and<br>their before / after versions</p>
@@ -957,143 +1179,144 @@
                         </div>
                     </div>
                 </div>
-                <div style="margin-top: 30px;">
+                <div class="section-gap">
                     <h3>Workflows</h3>
                 </div>
                 <div class="workflow-cards">
                     <div class="workflow-card">
-                        <div class="wf-name">run_cc_dc_si_se_mf_rv</div>
-                        <div class="wf-chain">
-                            <span class="wf-step">commit catalog</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">delta crawler</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">sql intake</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">semantic engine</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">migration forge</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">release vault</span>
+                        <div class="workflow-name">run_cc_dc_si_se_mf_rv</div>
+                        <div class="workflow-chain">
+                            <span class="workflow-step">commit catalog</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">delta crawler</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">sql intake</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">semantic engine</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">migration forge</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">release vault</span>
                         </div>
                     </div>
                     <div class="workflow-card">
-                        <div class="wf-name">run_sc_se_rh</div>
-                        <div class="wf-chain">
-                            <span class="wf-step">scenario catalog</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">semantic engine</span>
-                            <span class="wf-arrow">&rarr;</span>
-                            <span class="wf-step">report hub</span>
+                        <div class="workflow-name">run_sc_se_rh</div>
+                        <div class="workflow-chain">
+                            <span class="workflow-step">scenario catalog</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">semantic engine</span>
+                            <span class="workflow-arrow">&rarr;</span>
+                            <span class="workflow-step">report hub</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="5">
+        <section class="slide" data-slide="5">
             <div class="slide-content">
                 <h2>Semantic Engine: Scenario</h2>
                 <p class="scenario-subtitle">It captures the core problem: a column was moved and another was renamed. However, a line-by-line diff misinterprets these changes as deletions, insertions, and modifications.</p>
                 <div class="scenario-terminal">
                     <div class="terminal-table-wrap">
                         <table class="scenario-diff">
+                            <caption class="sr-only">Schema diff example: line-by-line versus semantic interpretation</caption>
                             <colgroup>
-                                <col style="width:92px"><col style="width:44px"><col><col style="width:76px"><col style="width:44px"><col><col style="width:110px">
+                                <col class="diff-col-action"><col class="diff-col-number"><col><col class="diff-col-arrows"><col class="diff-col-number"><col><col class="diff-col-semantic">
                             </colgroup>
-                            <thead><tr><th class="r">ACTION</th><th class="r">#</th><th>BEFORE</th><th></th><th class="r">#</th><th>AFTER</th><th>SEMANTIC</th></tr></thead>
+                            <thead><tr><th scope="col" class="align-right">ACTION</th><th scope="col" class="align-right">#</th><th scope="col">BEFORE</th><th scope="col"></th><th scope="col" class="align-right">#</th><th scope="col">AFTER</th><th scope="col">SEMANTIC</th></tr></thead>
                             <tbody>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">1</td><td>col_01 INT NOT NULL</td>
-                                <td class="arrows" rowspan="11"><svg viewBox="0 0 76 308" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="hC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4dd4e6"/></marker><marker id="hG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3ecf8e"/></marker></defs><path d="M4 70 C 52 70, 24 182, 72 182" fill="none" stroke="#4dd4e6" stroke-width="2" marker-end="url(#hC)"/><path d="M4 182 C 44 182, 32 210, 72 210" fill="none" stroke="#4dd4e6" stroke-width="2" marker-end="url(#hC)"/></svg></td>
-                                <td class="n">1</td><td>col_01 INT NOT NULL</td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">2</td><td>col_02 VARCHAR(50) NOT NULL</td><td class="n">2</td><td>col_02 VARCHAR(50) NOT NULL</td><td class="sem"></td></tr>
-                                <tr class="del"><td class="act r">delete</td><td class="n">3</td><td class="frag">col_03 VARCHAR(200)</td><td class="n"></td><td></td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">4</td><td>col_04 VARCHAR(50) NOT NULL</td><td class="n">3</td><td>col_04 VARCHAR(50) NOT NULL</td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">5</td><td>col_05 VARCHAR(50)</td><td class="n">4</td><td>col_05 VARCHAR(50)</td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">6</td><td>col_06 INT</td><td class="n">5</td><td>col_06 INT</td><td class="sem"></td></tr>
-                                <tr class="rep"><td class="act r">replace</td><td class="n">7</td><td class="frag">col_07 VARCHAR(1) NOT NULL</td><td class="n">6</td><td class="frag">col_03 VARCHAR(200)</td><td class="sem"><span class="diff-badge move">MOVE</span></td></tr>
-                                <tr class="rep"><td class="act r">replace</td><td class="n"></td><td></td><td class="n">7</td><td class="frag">col_77 VARCHAR(1) NOT NULL</td><td class="sem"><span class="diff-badge rename">RENAME</span></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">8</td><td>col_08 DATE NOT NULL</td><td class="n">8</td><td>col_08 DATE NOT NULL</td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">9</td><td>col_09 TIMESTAMP NOT NULL</td><td class="n">9</td><td>col_09 TIMESTAMP NOT NULL</td><td class="sem"></td></tr>
-                                <tr class="eq"><td class="act r">equal</td><td class="n">10</td><td>col_10 TIMESTAMP NOT NULL</td><td class="n">10</td><td>col_10 TIMESTAMP NOT NULL</td><td class="sem"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">1</td><td>col_01 INT NOT NULL</td>
+                                <td class="arrow-cell" rowspan="11"><svg viewBox="0 0 76 308" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="hC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrow-head" d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="arrow-line" d="M4 70 C 52 70, 24 182, 72 182" marker-end="url(#hC)"/><path class="arrow-line" d="M4 182 C 44 182, 32 210, 72 210" marker-end="url(#hC)"/></svg></td>
+                                <td class="line-number">1</td><td>col_01 INT NOT NULL</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">2</td><td>col_02 VARCHAR(50) NOT NULL</td><td class="line-number">2</td><td>col_02 VARCHAR(50) NOT NULL</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-delete"><td class="diff-action align-right">delete</td><td class="line-number">3</td><td class="changed-fragment">col_03 VARCHAR(200)</td><td class="line-number"></td><td></td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">4</td><td>col_04 VARCHAR(50) NOT NULL</td><td class="line-number">3</td><td>col_04 VARCHAR(50) NOT NULL</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">5</td><td>col_05 VARCHAR(50)</td><td class="line-number">4</td><td>col_05 VARCHAR(50)</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">6</td><td>col_06 INT</td><td class="line-number">5</td><td>col_06 INT</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-replace"><td class="diff-action align-right">replace</td><td class="line-number">7</td><td class="changed-fragment">col_07 VARCHAR(1) NOT NULL</td><td class="line-number">6</td><td class="changed-fragment">col_03 VARCHAR(200)</td><td class="semantic-cell"><span class="diff-badge move">MOVE</span></td></tr>
+                                <tr class="diff-replace"><td class="diff-action align-right">replace</td><td class="line-number"></td><td></td><td class="line-number">7</td><td class="changed-fragment">col_77 VARCHAR(1) NOT NULL</td><td class="semantic-cell"><span class="diff-badge rename">RENAME</span></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">8</td><td>col_08 DATE NOT NULL</td><td class="line-number">8</td><td>col_08 DATE NOT NULL</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">9</td><td>col_09 TIMESTAMP NOT NULL</td><td class="line-number">9</td><td>col_09 TIMESTAMP NOT NULL</td><td class="semantic-cell"></td></tr>
+                                <tr class="diff-equal"><td class="diff-action align-right">equal</td><td class="line-number">10</td><td>col_10 TIMESTAMP NOT NULL</td><td class="line-number">10</td><td>col_10 TIMESTAMP NOT NULL</td><td class="semantic-cell"></td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div style="margin-top: 30px;">
+                <div class="section-gap">
                     <h3>Data Lost vs Data Preserved</h3>
                 </div>
                 <div class="verdict-compare">
                     <div class="verdict-panel">
-                        <div class="verdict-source"><div class="who">Line-by-line Diff<small>what Git sees</small></div></div>
-                        <div class="verdict-operations"><span class="op">DROP col_03</span><span class="op">ALTER col_07 &rarr; col_03 VARCHAR(200)</span><span class="op">ADD col_77</span></div>
+                        <div class="verdict-source"><div class="verdict-name">Line-by-line Diff<small>what Git sees</small></div></div>
+                        <div class="verdict-operations"><span class="operation-chip">DROP col_03</span><span class="operation-chip">ALTER col_07 &rarr; col_03 VARCHAR(200)</span><span class="operation-chip">ADD col_77</span></div>
                     </div>
-                    <div class="verdict-panel smart">
-                        <div class="verdict-source"><div class="who">Semantic Engine<small>what was intended</small></div></div>
-                        <div class="verdict-operations"><span class="op">MOVE col_03 &middot; 3 &rarr; 6</span><span class="op">RENAME col_07 &rarr; col_77</span></div>
+                    <div class="verdict-panel semantic-engine">
+                        <div class="verdict-source"><div class="verdict-name">Semantic Engine<small>what was intended</small></div></div>
+                        <div class="verdict-operations"><span class="operation-chip">MOVE col_03 &middot; 3 &rarr; 6</span><span class="operation-chip">RENAME col_07 &rarr; col_77</span></div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="6">
+        <section class="slide" data-slide="6">
             <div class="slide-content">
                 <h2>Components & Decisions</h2>
                 <div class="analysis-layout">
                     <div>
                         <div class="analysis-card">
                             <div class="hypotheses-heading">
-                                <span><i>2</i> &middot; Hypotheses &nbsp;&rarr;&nbsp; <i>3</i> &middot; Components</span>
+                                <span><span class="step-index">2</span> &middot; Hypotheses &nbsp;&rarr;&nbsp; <span class="step-index">3</span> &middot; Components</span>
                                 <span class="note">5 of 7 rules &middot; <code>&empty;</code> &mdash; stub</span>
                             </div>
                             <div class="component-grid">
-                                <div class="component-card c1">
-                                    <div class="ttl"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip stub">&empty;</span><span class="a">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="a">&rarr;</span><span class="fragment-chip stub">&empty;</span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="a">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                                <div class="component-card component-one">
+                                    <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
                                 </div>
-                                <div class="component-card c2">
-                                    <div class="ttl"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip stub">&empty;</span><span class="a">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="a">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="a">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                <div class="component-card component-two">
+                                    <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
                                     <div class="merge-note">position + signature &rarr; single candidate link</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <div class="decision-card c1">
+                        <div class="decision-card component-one">
                             <div class="decision-heading"><h3>Decision 1</h3><span>candidates: 3 &middot; winner: 1</span></div>
-                            <div class="candidate-link"><span>&empty;<span class="a">&rarr;</span>col_03 (R:6)</span><span class="sc">0</span></div>
-                            <div class="candidate-link"><span>col_03 (L:3)<span class="a">&rarr;</span>&empty;</span><span class="sc">0</span></div>
+                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="candidate-score">0</span></div>
+                            <div class="candidate-link"><span>col_03 (L:3)<span class="relation-arrow">&rarr;</span>&empty;</span><span class="candidate-score">0</span></div>
                             <div class="winning-link">
-                                <div class="top"><span class="diff-badge move">MOVE</span><span class="pair">col_03 (L:3)<span class="a">&rarr;</span>col_03 (R:6)</span><span class="total">1.7</span></div>
-                                <div class="evidence-row neg"><span class="v">&minus;1.2</span><span class="nb"><span style="width:66px"></span></span><span class="pb"></span><span class="name">block mismatch</span><span class="kind">heuristic</span></div>
-                                <div class="evidence-row pos"><span class="v">+2.0</span><span class="nb"></span><span class="pb"><span style="width:110px"></span></span><span class="name">name similarity</span><span class="kind">heuristic</span></div>
-                                <div class="evidence-row pos"><span class="v">+0.9</span><span class="nb"></span><span class="pb"><span style="width:50px"></span></span><span class="name">column swap</span><span class="kind lens">lens</span></div>
+                                <div class="winner-summary"><span class="diff-badge move">MOVE</span><span class="candidate-pair">col_03 (L:3)<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="winner-score">1.7</span></div>
+                                <div class="evidence-row score-negative"><span class="score-value">&minus;1.2</span><span class="negative-bar"><span class="score-bar" data-score="-1.2"></span></span><span class="positive-bar"></span><span class="evidence-name">block mismatch</span><span class="evidence-kind">heuristic</span></div>
+                                <div class="evidence-row score-positive"><span class="score-value">+2.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+2.0"></span></span><span class="evidence-name">name similarity</span><span class="evidence-kind">heuristic</span></div>
+                                <div class="evidence-row score-positive"><span class="score-value">+0.9</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.9"></span></span><span class="evidence-name">column swap</span><span class="evidence-kind evidence-kind--lens">lens</span></div>
                             </div>
                         </div>
-                        <div class="decision-card c2" style="margin-top: 16px;">
+                        <div class="decision-card component-two">
                             <div class="decision-heading"><h3>Decision 2</h3><span>candidates: 2 &middot; winner: 1</span></div>
-                            <div class="candidate-link"><span>&empty;<span class="a">&rarr;</span>col_77 (R:7)</span><span class="sc">0</span></div>
+                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="candidate-score">0</span></div>
                             <div class="winning-link">
-                                <div class="top"><span class="diff-badge rename">RENAME</span><span class="pair">col_07 (L:7)<span class="a">&rarr;</span>col_77 (R:7)</span><span class="total">1.6</span></div>
-                                <div class="evidence-row pos"><span class="v">+0.6</span><span class="nb"></span><span class="pb"><span style="width:33px"></span></span><span class="name">position similarity</span><span class="kind">heuristic</span></div>
-                                <div class="evidence-row pos"><span class="v">+1.0</span><span class="nb"></span><span class="pb"><span style="width:55px"></span></span><span class="name">signature similarity</span><span class="kind">heuristic</span></div>
+                                <div class="winner-summary"><span class="diff-badge rename">RENAME</span><span class="candidate-pair">col_07 (L:7)<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="winner-score">1.6</span></div>
+                                <div class="evidence-row score-positive"><span class="score-value">+0.6</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.6"></span></span><span class="evidence-name">position similarity</span><span class="evidence-kind">heuristic</span></div>
+                                <div class="evidence-row score-positive"><span class="score-value">+1.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+1.0"></span></span><span class="evidence-name">signature similarity</span><span class="evidence-kind">heuristic</span></div>
                             </div>
                         </div>
                         <p class="analysis-note">Score = <code>&Sigma; signal &times; weight</code>. Heuristics evaluate the link locally; lenses revise the score considering neighboring links. Winners are selected by descending score, each fragment belongs to only one link.</p>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="slide" data-slide="7">
+        <section class="slide" data-slide="7">
             <div class="slide-content">
                 <h2>Tech Stack</h2>
-                <div class="badges" style="margin-bottom: 40px;">
+                <div class="badges badges--spaced">
                     <span class="badge">Python 3.14+</span>
                     <span class="badge">sqlglot</span>
                     <span class="badge">uv</span>
@@ -1121,56 +1344,88 @@
                         <p>Ruff for linting and formatting, pre-commit hooks</p>
                     </div>
                 </div>
-                <div style="margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap;">
-                    <div style="text-align: center;">
-                        <div style="background: white; padding: 15px; border-radius: 12px; display: inline-block;">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://github.com/ahryshechkin/Zmena&margin=10" alt="QR Code" width="200" height="200">
+                <div class="tech-summary">
+                    <div class="tech-summary-column">
+                        <div class="qr-frame">
+                            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADIAQMAAACXljzdAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABhElEQVRYhe2XTa6DMAyEjViw5AgcpTcj4WYchSOwZBFlOo5Nq/ezjyvVEqLk62ISOxNH5BsiDzAuSfp7woazDZQYhM9wLRixD5esPhCEjMBG1TilTgeH2kAkQtUnP5Y8nuGISJkhVI0PIVYHubRqrX8rpCdp+4dk3lkH6/h7Z/Ukr5gx4PjXgLoRFbmpznmn+I2vQvExiDDNzLF7ItQTL8t2aMIpqSOpW0LrQMbrvdydiQqcDnVLwBb5vdadyYMk4UjulrawOQhhfrMsrFFUFd/Oaved7oTPANWpJShM+ghXHZgIC2AVdUvYf3Q+axBCm9xok83JYY7kqruTB+Vm8x3u7cSvZpoxiMx7YpqhvoOqJ+C1eB30Jy28T2QlatLX+KTNxx1psw4DJQSx4OrSkWSpesr86Hd6krsXM99J1sNaHfQnoj0s90/rrzXp9+kcgNiNhSu6V72x3HP4CKK7xnqx9iqRSDZH8qgSg4jf69mL2en86sn7E3ca9x298N3ZDky+8QQCaJOqrDU//wAAAABJRU5ErkJggg==" alt="QR code to github.com/ahryshechkin/Zmena" width="200" height="200">
                         </div>
-                        <p style="margin-top: 15px; font-size: 1rem;"><a href="https://github.com/ahryshechkin/Zmena" style="color: var(--info); text-decoration: none;">github.com/ahryshechkin/Zmena</a></p>
+                        <p class="repo-link"><a href="https://github.com/ahryshechkin/Zmena">github.com/ahryshechkin/Zmena</a></p>
                     </div>
-                    <div style="text-align: center;">
+                    <div class="tech-summary-column">
                         <h3>Ready for Integration</h3>
-                        <p style="font-size: 1.2rem; max-width: 300px;">
+                        <p class="integration-copy">
                             Fits naturally into <span class="highlight">Git-based CI</span> and release workflows
                         </p>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
-    <div class="navigation">
-        <button class="nav-dot active" data-dot="0"></button>
-        <button class="nav-dot" data-dot="1"></button>
-        <button class="nav-dot" data-dot="2"></button>
-        <button class="nav-dot" data-dot="3"></button>
-        <button class="nav-dot" data-dot="4"></button>
-        <button class="nav-dot" data-dot="5"></button>
-        <button class="nav-dot" data-dot="6"></button>
-        <button class="nav-dot" data-dot="7"></button>
-    </div>
+    <nav class="navigation" aria-label="Slide navigation"></nav>
 
-    <div class="slide-number">1 / 8</div>
+    <div class="slide-number" role="status" aria-live="polite"></div>
     <div class="key-hint">&larr; &rarr; or Space to navigate</div>
     <div class="brand">Zmena</div>
 
     <script>
-        const slides = document.querySelectorAll('.slide');
-        const dots = document.querySelectorAll('.nav-dot');
+        const slides = Array.from(document.querySelectorAll('.slide'));
         const slideNumber = document.querySelector('.slide-number');
-        let currentSlide = 0;
+        const navigation = document.querySelector('.navigation');
+
+        slides.forEach((slide, index) => {
+            const title = slide.querySelector('h1, h2');
+            if (title) {
+                if (!title.id) {
+                    title.id = `slide-title-${index}`;
+                }
+                slide.setAttribute('aria-labelledby', title.id);
+            }
+        });
+
+        const dots = slides.map((slide, index) => {
+            const dot = document.createElement('button');
+            const title = slide.querySelector('h1, h2');
+            const label = title ? title.textContent.trim() : `Slide ${index + 1}`;
+
+            dot.type = 'button';
+            dot.className = 'nav-dot';
+            dot.setAttribute('aria-label', `Go to slide ${index + 1}: ${label}`);
+            dot.addEventListener('click', () => showSlide(index));
+            navigation.appendChild(dot);
+
+            return dot;
+        });
+
         const totalSlides = slides.length;
+        let currentSlide = 0;
 
         function showSlide(index) {
             slides.forEach((slide, i) => {
-                slide.classList.remove('active', 'prev');
-                dots[i].classList.remove('active');
+                const isActive = i === index;
 
-                if (i === index) {
+                if (!isActive && slide.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+
+                slide.classList.remove('active', 'prev');
+                slide.inert = !isActive;
+
+                if (isActive) {
+                    slide.removeAttribute('aria-hidden');
                     slide.classList.add('active');
-                    dots[i].classList.add('active');
-                } else if (i < index) {
-                    slide.classList.add('prev');
+                } else {
+                    slide.setAttribute('aria-hidden', 'true');
+                    if (i < index) {
+                        slide.classList.add('prev');
+                    }
+                }
+
+                dots[i].classList.toggle('active', isActive);
+                if (isActive) {
+                    dots[i].setAttribute('aria-current', 'true');
+                } else {
+                    dots[i].removeAttribute('aria-current');
                 }
             });
 
@@ -1190,18 +1445,21 @@
             }
         }
 
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                showSlide(parseInt(dot.dataset.dot));
-            });
-        });
+        document.addEventListener('keydown', (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+            }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight' || e.key === ' ') {
-                e.preventDefault();
+            const target = event.target;
+            if (target instanceof Element && target.closest('button, a, input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                event.preventDefault();
                 nextSlide();
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
                 prevSlide();
             }
         });
