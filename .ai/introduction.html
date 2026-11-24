@@ -241,6 +241,10 @@
             margin: 30px 0;
         }
 
+        .ambiguity-cards {
+            align-items: stretch;
+        }
+
         .verdict-diagram {
             width: 100%;
             align-items: stretch;
@@ -370,6 +374,7 @@
         .ambiguity-card {
             display: flex;
             align-items: center;
+            min-height: 80px;
         }
 
         .building-block-cards {
@@ -432,10 +437,18 @@
             align-items: center;
         }
 
+        .workflow-card:first-child {
+            flex: 1.8;
+        }
+
+        .workflow-card:last-child {
+            flex: 1;
+        }
+
         .workflow-card .workflow-chain {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: nowrap;
             overflow-x: auto;
             line-height: 1.6;
@@ -956,19 +969,19 @@
                     <h3>Semantic Ambiguity</h3>
                     <div class="ambiguity-cards">
                         <div class="ambiguity-card">
-                            <p>Renamed – or dropped<br>and recreated?</p>
+                            <p>Renamed — or dropped and added?</p>
                         </div>
                         <div class="ambiguity-card">
-                            <p>Just moved – or actually<br>changed?</p>
+                            <p>Deleted — or just moved?</p>
                         </div>
                         <div class="ambiguity-card">
-                            <p>Narrower type – lost data?</p>
+                            <p>Real change — or SQL noise?</p>
                         </div>
                         <div class="ambiguity-card">
-                            <p>Changed – or brand-new?</p>
+                            <p>Clear match — or competing candidates?</p>
                         </div>
                         <div class="ambiguity-card">
-                            <p>Same column – or just<br>the same name?</p>
+                            <p>Type changed — data preserved or lost?</p>
                         </div>
                     </div>
                 </div>
@@ -1110,7 +1123,7 @@
                 </div>
                 <div class="workflow-cards">
                     <div class="workflow-card">
-                        <div class="workflow-name">cc_dc_si_se_mf_rv</div>
+                        <div class="workflow-name">cc-dc-si-se-mf-rv</div>
                         <div class="workflow-chain">
                             <span class="workflow-step">commit catalog</span>
                             <span class="workflow-arrow">&rarr;</span>
@@ -1126,7 +1139,7 @@
                         </div>
                     </div>
                     <div class="workflow-card">
-                        <div class="workflow-name">sc_se_rh</div>
+                        <div class="workflow-name">sc-se-rh</div>
                         <div class="workflow-chain">
                             <span class="workflow-step">scenario catalog</span>
                             <span class="workflow-arrow">&rarr;</span>
