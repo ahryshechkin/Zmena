@@ -52,16 +52,18 @@
             --violet-border: rgba(180,140,255,.45);
             --green-border: rgba(62,207,142,.45);
             --panel-shadow: 0 12px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+            --surface-light: #ffffff;
 
             --f-head: "Space Grotesk", "Segoe UI", sans-serif;
             --f-mono: "JetBrains Mono", Consolas, monospace;
             --f-code: 'Fira Code', Consolas, monospace;
+            --f-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
 
             --row-h: 28px;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            font-family: var(--f-ui);
             background: var(--bg-primary);
             color: var(--text-primary);
             overflow: hidden;
@@ -204,7 +206,7 @@
         .layer-box {
             min-width: 200px;
             text-align: center;
-            transition: all 0.3s ease;
+            transition: border-color 0.3s ease, transform 0.3s ease;
         }
 
         .layer-box:hover {
@@ -217,7 +219,8 @@
             color: var(--highlight);
         }
 
-        .layer-box p {
+        .layer-box p,
+        .example-card p {
             font-size: 0.95rem;
             margin: 0;
             color: var(--text-secondary);
@@ -237,22 +240,27 @@
             flex-wrap: wrap;
         }
 
-        .pipeline-step {
+        .pipeline-step,
+        .workflow-card {
             background: var(--bg-secondary);
             border-left: 4px solid var(--highlight);
-            padding: 15px 20px;
             border-radius: 4px;
+            padding: 15px 20px;
             flex: 1;
             min-width: 180px;
         }
 
-        .pipeline-step h4 {
+        .pipeline-step h4,
+        .workflow-name {
             color: var(--highlight);
             font-size: 1.1rem;
+            font-weight: 700;
             margin-bottom: 8px;
         }
 
-        .pipeline-step p {
+        .pipeline-step p,
+        .workflow-step,
+        .workflow-arrow {
             font-size: 0.9rem;
             margin: 0;
             color: var(--text-secondary);
@@ -295,7 +303,7 @@
             border-radius: 50%;
             background: var(--accent);
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, transform 0.3s ease;
             border: none;
         }
 
@@ -352,8 +360,7 @@
         }
 
         .example-card,
-        .abstraction-card,
-        .workflow-card {
+        .abstraction-card {
             background: var(--bg-secondary);
             border-left: 4px solid var(--highlight);
             border-radius: 4px;
@@ -365,12 +372,6 @@
             min-width: 180px;
             display: flex;
             align-items: center;
-        }
-
-        .example-card p {
-            font-size: 0.95rem;
-            margin: 0;
-            color: var(--text-secondary);
         }
 
         .abstraction-cards {
@@ -431,10 +432,7 @@
             color: var(--text-secondary);
         }
 
-        .pipeline-block.start-source {
-            border-left-color: var(--pipeline-source);
-        }
-
+        .pipeline-block.start-source,
         .pipeline-block.start-test {
             border-left-color: var(--pipeline-source);
         }
@@ -449,13 +447,8 @@
 
         .source-row {
             display: flex;
-            flex-direction: row;
             gap: 8px;
             align-items: center;
-        }
-
-        .source-row .pipeline-block {
-            margin-bottom: 0;
         }
 
         .workflow-cards {
@@ -464,36 +457,17 @@
             margin-top: 30px;
         }
 
-        .workflow-card {
-            padding: 16px 20px;
-            flex: 1;
-        }
-
-        .workflow-card .workflow-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--highlight);
-            margin-bottom: 10px;
-        }
-
         .workflow-card .workflow-chain {
             display: flex;
             align-items: center;
             gap: 6px;
             flex-wrap: nowrap;
             overflow-x: auto;
-            line-height: 1.4;
+            line-height: 1.6;
         }
 
         .workflow-card .workflow-chain .workflow-step {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
             white-space: nowrap;
-        }
-
-        .workflow-card .workflow-chain .workflow-arrow {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
         }
 
         .highlight {
@@ -509,6 +483,7 @@
             margin: -1px;
             overflow: hidden;
             clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
             white-space: nowrap;
             border: 0;
         }
@@ -518,11 +493,7 @@
         }
 
         .scenario-subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            margin-bottom: 20px;
-            line-height: 1.5;
+            font-family: var(--f-ui);
         }
         .scenario-terminal {
             background: var(--term);
@@ -584,7 +555,7 @@
             letter-spacing: .04em;
             line-height: 1;
         }
-        .diff-badge.move { color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--cyan-border); }
+        .diff-badge.move,
         .diff-badge.rename { color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--cyan-border); }
 
         .verdict-compare {
@@ -608,14 +579,14 @@
         }
         .verdict-source { min-width: 160px; }
         .verdict-source .verdict-name {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            font-family: var(--f-ui);
             font-weight: 600;
             font-size: 1.1rem;
             color: var(--highlight);
         }
         .verdict-source .verdict-name small {
             display: block;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            font-family: var(--f-ui);
             font-weight: 400;
             font-size: 0.8rem;
             color: var(--text-secondary);
@@ -650,10 +621,14 @@
             grid-template-columns: 1fr 1fr;
             gap: 24px;
         }
-        .analysis-card {
+        .analysis-card,
+        .decision-card {
             background: var(--panel);
             border: 1px solid var(--line);
             border-radius: 14px;
+        }
+
+        .analysis-card {
             padding: 14px 18px 16px;
         }
         .hypotheses-heading {
@@ -663,7 +638,8 @@
             margin-bottom: 10px;
         }
         .hypotheses-heading .note { font-size: 13px; color: var(--text-secondary); }
-        .hypotheses-heading .note code { font-family: var(--f-mono); color: var(--text-primary); }
+        .hypotheses-heading .note code,
+        .analysis-note code { font-family: var(--f-mono); color: var(--text-primary); }
         .component-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .component-card {
             border-radius: 10px;
@@ -704,9 +680,6 @@
         .hypothesis-line .relation-arrow { color: var(--dim); text-align: center; }
         .merge-note { font-family: var(--f-mono); font-size: 11.5px; color: var(--text-secondary); margin-top: 6px; }
         .decision-card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
             padding: 14px 18px;
             display: flex;
             flex-direction: column;
@@ -790,8 +763,6 @@
             line-height: 1.5;
             margin-top: 20px;
         }
-        .analysis-note code { font-family: var(--f-mono); color: var(--text-primary); }
-
         .intro-lead {
             font-size: 1.5rem;
             color: var(--text-secondary);
@@ -805,7 +776,8 @@
             max-width: 800px;
         }
 
-        .section-intro {
+        .section-intro,
+        .scenario-subtitle {
             font-size: 1.1rem;
             color: var(--text-secondary);
             line-height: 1.5;
@@ -864,7 +836,7 @@
         }
 
         .qr-frame {
-            background: white;
+            background: var(--surface-light);
             padding: 15px;
             border-radius: 12px;
             display: inline-block;
@@ -933,10 +905,6 @@
                 height: 70px;
             }
 
-            .source-row {
-                flex-direction: row;
-            }
-
             .workflow-cards {
                 flex-direction: column;
             }
@@ -1002,7 +970,7 @@
 </head>
 <body>
     <main class="presentation">
-        <section class="slide active" data-slide="0">
+        <section class="slide active">
             <div class="slide-content">
                 <h1>Zmena</h1>
                 <p class="intro-lead">
@@ -1015,7 +983,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="1">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Problem</h2>
                 <p class="section-intro">
@@ -1049,7 +1017,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="2">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Solution</h2>
                 <p class="section-intro">
@@ -1081,10 +1049,10 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="3">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Architecture</h2>
-                <p class="section-intro">Three-layer architecture with strict dependency direction.</p>
+                <p class="section-intro">The project follows a three-layer architecture with a strict dependency direction.</p>
                 <div class="architecture-diagram">
                     <div class="layer-box">
                         <h3>Infrastructure</h3>
@@ -1125,7 +1093,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="4">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Orchestration</h2>
                 <p class="section-intro">
@@ -1213,7 +1181,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="5">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Semantic Engine: Scenario</h2>
                 <p class="scenario-subtitle">It captures the core problem: a column was moved and another was renamed. However, a line-by-line diff misinterprets these changes as deletions, insertions, and modifications.</p>
@@ -1259,7 +1227,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="6">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Components & Decisions</h2>
                 <div class="analysis-layout">
@@ -1313,7 +1281,7 @@
             </div>
         </section>
 
-        <section class="slide" data-slide="7">
+        <section class="slide">
             <div class="slide-content">
                 <h2>Tech Stack</h2>
                 <div class="badges badges--spaced">
@@ -1364,7 +1332,7 @@
 
     <nav class="navigation" aria-label="Slide navigation"></nav>
 
-    <div class="slide-number" role="status" aria-live="polite"></div>
+    <div class="slide-number" role="status"></div>
     <div class="key-hint">&larr; &rarr; or Space to navigate</div>
     <div class="brand">Zmena</div>
 
@@ -1423,7 +1391,7 @@
 
                 dots[i].classList.toggle('active', isActive);
                 if (isActive) {
-                    dots[i].setAttribute('aria-current', 'true');
+                    dots[i].setAttribute('aria-current', 'step');
                 } else {
                     dots[i].removeAttribute('aria-current');
                 }
