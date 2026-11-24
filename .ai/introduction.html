@@ -195,7 +195,7 @@
             flex-wrap: wrap;
         }
 
-        .layer-box,
+        .layer,
         .tech-card {
             background: var(--bg-secondary);
             border: 2px solid var(--accent);
@@ -203,45 +203,54 @@
             padding: 25px 30px;
         }
 
-        .layer-box {
+        .layer {
             min-width: 200px;
             text-align: center;
             transition: border-color 0.3s ease, transform 0.3s ease;
         }
 
-        .layer-box:hover {
+        .layer:hover {
             border-color: var(--highlight);
             transform: translateY(-5px);
         }
 
-        .layer-box h3 {
+        .layer h3 {
             margin-bottom: 10px;
             color: var(--highlight);
         }
 
-        .layer-box p,
-        .example-card p {
+        .layer p {
             font-size: 0.95rem;
             margin: 0;
             color: var(--text-secondary);
         }
 
-        .arrow {
+        .layer-arrow {
             font-size: 2rem;
             color: var(--highlight);
         }
 
-        .pipeline-flow {
+        .ambiguity-cards,
+        .quality-cards,
+        .workflow-cards,
+        .verdict-diagram {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 30px 0;
-            gap: 15px;
             flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
         }
 
-        .pipeline-step,
-        .workflow-card {
+        .verdict-diagram {
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .ambiguity-card,
+        .quality-card,
+        .building-block-card,
+        .workflow-card,
+        .verdict-card {
             background: var(--bg-secondary);
             border-left: 4px solid var(--highlight);
             border-radius: 4px;
@@ -250,18 +259,24 @@
             min-width: 180px;
         }
 
-        .pipeline-step h4,
-        .workflow-name {
+        .quality-card h4,
+        .building-block-card h4,
+        .workflow-name,
+        .verdict-source .verdict-name {
             color: var(--highlight);
             font-size: 1.1rem;
             font-weight: 700;
             margin-bottom: 8px;
         }
 
-        .pipeline-step p,
+        .ambiguity-card p,
+        .quality-card p,
+        .building-block-card p,
         .workflow-step,
-        .workflow-arrow {
+        .workflow-arrow,
+        .verdict-source .verdict-name small {
             font-size: 0.9rem;
+            line-height: 1.6;
             margin: 0;
             color: var(--text-secondary);
         }
@@ -352,50 +367,16 @@
             z-index: 1000;
         }
 
-        .example-cards {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-            flex-wrap: wrap;
-        }
-
-        .example-card,
-        .abstraction-card {
-            background: var(--bg-secondary);
-            border-left: 4px solid var(--highlight);
-            border-radius: 4px;
-        }
-
-        .example-card {
-            padding: 15px 20px;
-            flex: 1;
-            min-width: 180px;
+        .ambiguity-card {
             display: flex;
             align-items: center;
         }
 
-        .abstraction-cards {
+        .building-block-cards {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 30px;
-        }
-
-        .abstraction-card {
-            padding: 20px;
-        }
-
-        .abstraction-card h4 {
-            color: var(--highlight);
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-        }
-
-        .abstraction-card p {
-            font-size: 1rem;
-            margin: 0;
-            color: var(--text-secondary);
-            line-height: 1.5;
+            gap: 15px;
+            margin: 30px 0;
         }
 
         .pipeline-diagram {
@@ -406,7 +387,7 @@
             gap: 10px;
         }
 
-        .pipeline-block {
+        .pipeline-card {
             background: var(--bg-secondary);
             border-left: 4px solid var(--accent);
             border-radius: 4px;
@@ -420,28 +401,28 @@
             position: relative;
         }
 
-        .pipeline-block h4 {
+        .pipeline-card h4 {
             font-size: 1rem;
             margin-bottom: 5px;
             color: var(--text-primary);
         }
 
-        .pipeline-block p {
+        .pipeline-card p {
             font-size: 0.85rem;
             margin: 0;
             color: var(--text-secondary);
         }
 
-        .pipeline-block.start-source,
-        .pipeline-block.start-test {
+        .pipeline-card.start-source,
+        .pipeline-card.start-test {
             border-left-color: var(--pipeline-source);
         }
 
-        .pipeline-block.process {
+        .pipeline-card.process {
             border-left-color: var(--pipeline-process);
         }
 
-        .pipeline-block.end {
+        .pipeline-card.end {
             border-left-color: var(--pipeline-end);
         }
 
@@ -449,12 +430,6 @@
             display: flex;
             gap: 8px;
             align-items: center;
-        }
-
-        .workflow-cards {
-            display: flex;
-            gap: 20px;
-            margin-top: 30px;
         }
 
         .workflow-card .workflow-chain {
@@ -472,6 +447,11 @@
 
         .highlight {
             color: var(--highlight);
+            font-weight: 600;
+        }
+
+        .strict-chain {
+            color: var(--success);
             font-weight: 600;
         }
 
@@ -558,38 +538,16 @@
         .diff-badge.move,
         .diff-badge.rename { color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--cyan-border); }
 
-        .verdict-compare {
-            display: flex;
-            gap: 20px;
-            margin-top: 30px;
-            margin-bottom: 30px;
-            width: 100%;
-        }
-        .verdict-panel {
-            border-radius: 4px;
-            padding: 16px 20px;
-            background: var(--bg-secondary);
-            border-left: 4px solid var(--red);
+        .verdict-card {
             display: flex;
             flex-direction: row;
             align-items: center;
             gap: 20px;
-            flex: 1;
-            min-width: 0;
         }
         .verdict-source { min-width: 160px; }
-        .verdict-source .verdict-name {
-            font-family: var(--f-ui);
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--highlight);
-        }
         .verdict-source .verdict-name small {
             display: block;
-            font-family: var(--f-ui);
             font-weight: 400;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
             margin-top: 2px;
         }
         .verdict-operations {
@@ -611,7 +569,7 @@
             white-space: nowrap;
             color: var(--text-primary);
         }
-        .verdict-panel.semantic-engine .verdict-operations {
+        .verdict-card.semantic-engine .verdict-operations {
             flex-direction: column;
             align-items: flex-start;
         }
@@ -874,19 +832,19 @@
                 padding-bottom: 48px;
             }
 
-            .abstraction-cards,
+            .building-block-cards,
             .analysis-layout,
             .component-grid {
                 grid-template-columns: 1fr;
             }
 
             .architecture-diagram,
-            .pipeline-flow,
-            .verdict-compare {
+            .quality-cards,
+            .verdict-diagram {
                 flex-direction: column;
             }
 
-            .verdict-panel {
+            .verdict-card {
                 flex-direction: column;
                 align-items: flex-start;
             }
@@ -900,7 +858,7 @@
                 gap: 5px;
             }
 
-            .pipeline-block {
+            .pipeline-card {
                 width: 240px;
                 height: 70px;
             }
@@ -947,7 +905,7 @@
         @media (prefers-reduced-motion: reduce) {
             .slide,
             .nav-dot,
-            .layer-box {
+            .layer {
                 transition: none;
             }
 
@@ -996,20 +954,20 @@
                 </ul>
                 <div class="section-gap">
                     <h3>Semantic Ambiguity</h3>
-                    <div class="example-cards">
-                        <div class="example-card">
+                    <div class="ambiguity-cards">
+                        <div class="ambiguity-card">
                             <p>Renamed – or dropped<br>and recreated?</p>
                         </div>
-                        <div class="example-card">
+                        <div class="ambiguity-card">
                             <p>Just moved – or actually<br>changed?</p>
                         </div>
-                        <div class="example-card">
+                        <div class="ambiguity-card">
                             <p>Narrower type – lost data?</p>
                         </div>
-                        <div class="example-card">
+                        <div class="ambiguity-card">
                             <p>Changed – or brand-new?</p>
                         </div>
-                        <div class="example-card">
+                        <div class="ambiguity-card">
                             <p>Same column – or just<br>the same name?</p>
                         </div>
                     </div>
@@ -1031,16 +989,16 @@
                 </ul>
                 <div class="section-gap">
                     <h3>Migration Quality</h3>
-                    <div class="pipeline-flow">
-                        <div class="pipeline-step">
+                    <div class="quality-cards">
+                        <div class="quality-card">
                             <h4>Semantically Meaningful</h4>
                             <p>Reflect the intent behind changes</p>
                         </div>
-                        <div class="pipeline-step">
+                        <div class="quality-card">
                             <h4>Explainable</h4>
                             <p>Reasoning is traceable</p>
                         </div>
-                        <div class="pipeline-step">
+                        <div class="quality-card">
                             <h4>Deterministic</h4>
                             <p>Same history, same result</p>
                         </div>
@@ -1054,37 +1012,37 @@
                 <h2>Architecture</h2>
                 <p class="section-intro">The project follows a three-layer architecture with a strict dependency direction.</p>
                 <div class="architecture-diagram">
-                    <div class="layer-box">
+                    <div class="layer">
                         <h3>Infrastructure</h3>
                         <p>Input, output, external systems</p>
                     </div>
-                    <div class="arrow">&rarr;</div>
-                    <div class="layer-box">
+                    <div class="layer-arrow">&rarr;</div>
+                    <div class="layer">
                         <h3>Application</h3>
                         <p>Coordinates processing workflow</p>
                     </div>
-                    <div class="arrow">&rarr;</div>
-                    <div class="layer-box">
+                    <div class="layer-arrow">&rarr;</div>
+                    <div class="layer">
                         <h3>Domain</h3>
                         <p>Interprets schema changes</p>
                     </div>
                 </div>
                 <div class="section-gap">
                     <h3>Building Blocks</h3>
-                    <div class="abstraction-cards">
-                        <div class="abstraction-card">
+                    <div class="building-block-cards">
+                        <div class="building-block-card">
                             <h4>Workflow</h4>
                             <p>Combines pipelines into a processing sequence. Orchestrates the execution order and manages data flow between stages.</p>
                         </div>
-                        <div class="abstraction-card">
+                        <div class="building-block-card">
                             <h4>Pipeline</h4>
                             <p>Self-contained processing unit with specific input, output, and responsibility. Performs one stage of analysis.</p>
                         </div>
-                        <div class="abstraction-card">
+                        <div class="building-block-card">
                             <h4>Handoff</h4>
                             <p>Converts outbound messages from one pipeline into inbound messages for the next. Eliminates the gap between pipeline outputs and inputs.</p>
                         </div>
-                        <div class="abstraction-card">
+                        <div class="building-block-card">
                             <h4>Message</h4>
                             <p>Data exchanged between pipelines. Carries the results of one stage to be consumed by the next.</p>
                         </div>
@@ -1098,50 +1056,50 @@
                 <h2>Orchestration</h2>
                 <p class="section-intro">
                     Pipelines combine into different chains orchestrated by workflows.
-                    The green pipelines form a strict chain (DC &rarr; SI &rarr; SE &rarr; MF)
+                    The green pipelines form a strict chain <span class="strict-chain">DC &rarr; SI &rarr; SE &rarr; MF</span>
                     that cannot have gaps in the middle but may be shortened at either end.
                     Yellow and blue pipelines can connect to green pipelines at any point in the chain
                     depending on the task.
                 </p>
                 <div class="pipeline-diagram">
                     <div class="source-row">
-                        <div class="pipeline-block start-source">
+                        <div class="pipeline-card start-source">
                             <h4>Commit Catalog</h4>
                             <p>Builds Git repository<br>from sample commits</p>
                         </div>
-                        <div class="pipeline-block start-test">
+                        <div class="pipeline-card start-test">
                             <h4>Scenario Catalog</h4>
                             <p>Provides before-and-after<br>SQL scenarios</p>
                         </div>
                     </div>
                     <div class="inline-row">
-                        <div class="pipeline-block process">
+                        <div class="pipeline-card process">
                             <h4>Delta Crawler</h4>
                             <p>Finds changed files and<br>their before / after versions</p>
                         </div>
-                        <div class="pipeline-block process">
+                        <div class="pipeline-card process">
                             <h4>SQL Intake</h4>
                             <p>Extracts column definitions<br>in a consistent format</p>
                         </div>
-                        <div class="pipeline-block process">
+                        <div class="pipeline-card process">
                             <h4>Semantic Engine</h4>
                             <p>Decides what a schema<br>change means</p>
                         </div>
-                        <div class="pipeline-block process">
+                        <div class="pipeline-card process">
                             <h4>Migration Forge</h4>
                             <p>Turns decisions into<br>SQL operations</p>
                         </div>
                     </div>
                     <div class="source-row">
-                        <div class="pipeline-block end">
+                        <div class="pipeline-card end">
                             <h4>Release Vault</h4>
                             <p>Stores SQL migrations<br>as files</p>
                         </div>
-                        <div class="pipeline-block end">
+                        <div class="pipeline-card end">
                             <h4>Report Hub</h4>
                             <p>Displays the results<br>in the console</p>
                         </div>
-                        <div class="pipeline-block end">
+                        <div class="pipeline-card end">
                             <h4>Test Suite</h4>
                             <p>Runs tests to verify<br>system behavior</p>
                         </div>
@@ -1152,7 +1110,7 @@
                 </div>
                 <div class="workflow-cards">
                     <div class="workflow-card">
-                        <div class="workflow-name">run_cc_dc_si_se_mf_rv</div>
+                        <div class="workflow-name">cc_dc_si_se_mf_rv</div>
                         <div class="workflow-chain">
                             <span class="workflow-step">commit catalog</span>
                             <span class="workflow-arrow">&rarr;</span>
@@ -1168,7 +1126,7 @@
                         </div>
                     </div>
                     <div class="workflow-card">
-                        <div class="workflow-name">run_sc_se_rh</div>
+                        <div class="workflow-name">sc_se_rh</div>
                         <div class="workflow-chain">
                             <span class="workflow-step">scenario catalog</span>
                             <span class="workflow-arrow">&rarr;</span>
@@ -1214,12 +1172,12 @@
                 <div class="section-gap">
                     <h3>Data Lost vs Data Preserved</h3>
                 </div>
-                <div class="verdict-compare">
-                    <div class="verdict-panel">
+                <div class="verdict-diagram">
+                    <div class="verdict-card">
                         <div class="verdict-source"><div class="verdict-name">Line-by-line Diff<small>what Git sees</small></div></div>
                         <div class="verdict-operations"><span class="operation-chip">DROP col_03</span><span class="operation-chip">ALTER col_07 &rarr; col_03 VARCHAR(200)</span><span class="operation-chip">ADD col_77</span></div>
                     </div>
-                    <div class="verdict-panel semantic-engine">
+                    <div class="verdict-card semantic-engine">
                         <div class="verdict-source"><div class="verdict-name">Semantic Engine<small>what was intended</small></div></div>
                         <div class="verdict-operations"><span class="operation-chip">MOVE col_03 &middot; 3 &rarr; 6</span><span class="operation-chip">RENAME col_07 &rarr; col_77</span></div>
                     </div>
