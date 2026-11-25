@@ -38,6 +38,7 @@
 
             --diff-muted: #8f9ab3;
             --fragment-bg: #0f1522;
+            --fragment-accent: #f4a261;
             --pipeline-source: #f4a261;
             --pipeline-process: #2a9d8f;
             --pipeline-end: #457b9d;
@@ -488,13 +489,24 @@
         .scenario-subtitle {
             font-family: var(--f-ui);
         }
-        .scenario-terminal {
+        .scenario-terminal,
+        .fragments-card {
             background: var(--term);
             border: 2px solid var(--accent);
             border-radius: 14px;
             box-shadow: var(--panel-shadow);
+            font-family: var(--f-mono);
+        }
+
+        .scenario-terminal {
             overflow: hidden;
             margin-bottom: 40px;
+        }
+
+        .fragments-card {
+            padding: 10px 16px 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
         }
         .terminal-table-wrap { padding: 8px 16px 6px; }
         table.scenario-diff {
@@ -502,7 +514,6 @@
             border-collapse: separate;
             border-spacing: 0;
             width: 100%;
-            font-family: var(--f-mono);
             font-size: 12px;
         }
         .scenario-diff th {
@@ -532,6 +543,33 @@
         .scenario-diff tr.diff-delete td.diff-action, .scenario-diff tr.diff-replace td.diff-action { box-shadow: inset 3px 0 0 currentColor; }
         .scenario-diff tr.diff-delete td.line-number, .scenario-diff tr.diff-replace td.line-number { opacity: .75; }
         .scenario-diff td.changed-fragment { font-weight: 700; }
+
+        .fragments-label {
+            font-size: 13px;
+            color: var(--dim);
+            text-align: right;
+            margin-bottom: 8px;
+        }
+
+        .fragments-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .fragments-card .fragment-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 10px;
+            border-left: 3px solid var(--fragment-accent);
+        }
+
+        .fragments-card .fragment-action {
+            color: var(--fragment-accent);
+            font-weight: 700;
+        }
+
         .scenario-diff td.arrow-cell { position: relative; padding: 0; background: none !important; }
         .scenario-diff td.arrow-cell svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
         .scenario-diff .arrow-head { fill: var(--cyan); }
@@ -587,10 +625,18 @@
             align-items: flex-start;
         }
 
-        .analysis-layout {
+        .decisions-layout {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 24px;
+            align-items: start;
+        }
+        .decisions-layout .decision-card + .decision-card {
+            margin-top: 0;
+        }
+        .decisions-layout .analysis-note {
+            grid-column: 1 / -1;
+            margin-top: 0;
         }
         .analysis-card,
         .decision-card {
@@ -846,7 +892,7 @@
             }
 
             .building-block-cards,
-            .analysis-layout,
+            .decisions-layout,
             .component-grid {
                 grid-template-columns: 1fr;
             }
@@ -1200,54 +1246,65 @@
 
         <section class="slide">
             <div class="slide-content">
-                <h2>Components & Decisions</h2>
-                <div class="analysis-layout">
-                    <div>
-                        <div class="analysis-card">
-                            <div class="hypotheses-heading">
-                                <span><span class="step-index">2</span> &middot; Hypotheses &nbsp;&rarr;&nbsp; <span class="step-index">3</span> &middot; Components</span>
-                                <span class="note">5 of 7 rules &middot; <code>&empty;</code> &mdash; stub</span>
-                            </div>
-                            <div class="component-grid">
-                                <div class="component-card component-one">
-                                    <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
-                                </div>
-                                <div class="component-card component-two">
-                                    <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="merge-note">position + signature &rarr; single candidate link</div>
-                                </div>
-                            </div>
+                <h2>Semantic Engine: Fragments, Hypotheses, Components</h2>
+                <div class="fragments-card">
+                    <div class="fragments-label">Fragments: 4</div>
+                    <div class="fragments-grid">
+                        <div class="fragment-chip"><span class="fragment-action">del</span><span>col_03 <small>L:3</small></span></div>
+                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_03 <small>R:6</small></span></div>
+                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_07 <small>L:7</small></span></div>
+                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_77 <small>R:7</small></span></div>
+                    </div>
+                </div>
+                <div class="analysis-card">
+                    <div class="hypotheses-heading">
+                        <span><span class="step-index">2</span> &middot; Hypotheses &nbsp;&rarr;&nbsp; <span class="step-index">3</span> &middot; Components</span>
+                        <span class="note">5 of 7 rules &middot; <code>&empty;</code> &mdash; stub</span>
+                    </div>
+                    <div class="component-grid">
+                        <div class="component-card component-one">
+                            <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                        </div>
+                        <div class="component-card component-two">
+                            <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                            <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                            <div class="merge-note">position + signature &rarr; single candidate link</div>
                         </div>
                     </div>
-                    <div>
-                        <div class="decision-card component-one">
-                            <div class="decision-heading"><h3>Decision 1</h3><span>candidates: 3 &middot; winner: 1</span></div>
-                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="candidate-score">0</span></div>
-                            <div class="candidate-link"><span>col_03 (L:3)<span class="relation-arrow">&rarr;</span>&empty;</span><span class="candidate-score">0</span></div>
-                            <div class="winning-link">
-                                <div class="winner-summary"><span class="diff-badge move">MOVE</span><span class="candidate-pair">col_03 (L:3)<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="winner-score">1.7</span></div>
-                                <div class="evidence-row score-negative"><span class="score-value">&minus;1.2</span><span class="negative-bar"><span class="score-bar" data-score="-1.2"></span></span><span class="positive-bar"></span><span class="evidence-name">block mismatch</span><span class="evidence-kind">heuristic</span></div>
-                                <div class="evidence-row score-positive"><span class="score-value">+2.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+2.0"></span></span><span class="evidence-name">name similarity</span><span class="evidence-kind">heuristic</span></div>
-                                <div class="evidence-row score-positive"><span class="score-value">+0.9</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.9"></span></span><span class="evidence-name">column swap</span><span class="evidence-kind evidence-kind--lens">lens</span></div>
-                            </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="slide-content">
+                <h2>Semantic Engine: Decisions</h2>
+                <div class="decisions-layout">
+                    <div class="decision-card component-one">
+                        <div class="decision-heading"><h3>Decision 1</h3><span>candidates: 3 &middot; winner: 1</span></div>
+                        <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="candidate-score">0</span></div>
+                        <div class="candidate-link"><span>col_03 (L:3)<span class="relation-arrow">&rarr;</span>&empty;</span><span class="candidate-score">0</span></div>
+                        <div class="winning-link">
+                            <div class="winner-summary"><span class="diff-badge move">MOVE</span><span class="candidate-pair">col_03 (L:3)<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="winner-score">1.7</span></div>
+                            <div class="evidence-row score-negative"><span class="score-value">&minus;1.2</span><span class="negative-bar"><span class="score-bar" data-score="-1.2"></span></span><span class="positive-bar"></span><span class="evidence-name">block mismatch</span><span class="evidence-kind">heuristic</span></div>
+                            <div class="evidence-row score-positive"><span class="score-value">+2.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+2.0"></span></span><span class="evidence-name">name similarity</span><span class="evidence-kind">heuristic</span></div>
+                            <div class="evidence-row score-positive"><span class="score-value">+0.9</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.9"></span></span><span class="evidence-name">column swap</span><span class="evidence-kind evidence-kind--lens">lens</span></div>
                         </div>
-                        <div class="decision-card component-two">
-                            <div class="decision-heading"><h3>Decision 2</h3><span>candidates: 2 &middot; winner: 1</span></div>
-                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="candidate-score">0</span></div>
-                            <div class="winning-link">
-                                <div class="winner-summary"><span class="diff-badge rename">RENAME</span><span class="candidate-pair">col_07 (L:7)<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="winner-score">1.6</span></div>
-                                <div class="evidence-row score-positive"><span class="score-value">+0.6</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.6"></span></span><span class="evidence-name">position similarity</span><span class="evidence-kind">heuristic</span></div>
-                                <div class="evidence-row score-positive"><span class="score-value">+1.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+1.0"></span></span><span class="evidence-name">signature similarity</span><span class="evidence-kind">heuristic</span></div>
-                            </div>
-                        </div>
-                        <p class="analysis-note">Score = <code>&Sigma; signal &times; weight</code>. Heuristics evaluate the link locally; lenses revise the score considering neighboring links. Winners are selected by descending score, each fragment belongs to only one link.</p>
                     </div>
+                    <div class="decision-card component-two">
+                        <div class="decision-heading"><h3>Decision 2</h3><span>candidates: 2 &middot; winner: 1</span></div>
+                        <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="candidate-score">0</span></div>
+                        <div class="winning-link">
+                            <div class="winner-summary"><span class="diff-badge rename">RENAME</span><span class="candidate-pair">col_07 (L:7)<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="winner-score">1.6</span></div>
+                            <div class="evidence-row score-positive"><span class="score-value">+0.6</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.6"></span></span><span class="evidence-name">position similarity</span><span class="evidence-kind">heuristic</span></div>
+                            <div class="evidence-row score-positive"><span class="score-value">+1.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+1.0"></span></span><span class="evidence-name">signature similarity</span><span class="evidence-kind">heuristic</span></div>
+                        </div>
+                    </div>
+                    <p class="analysis-note">Score = <code>&Sigma; signal &times; weight</code>. Heuristics evaluate the link locally; lenses revise the score considering neighboring links. Winners are selected by descending score, each fragment belongs to only one link.</p>
                 </div>
             </div>
         </section>
