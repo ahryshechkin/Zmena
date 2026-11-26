@@ -254,6 +254,7 @@
         .ambiguity-card,
         .quality-card,
         .building-block-card,
+        .semantic-card,
         .workflow-card,
         .verdict-card {
             background: var(--bg-secondary);
@@ -266,6 +267,7 @@
 
         .quality-card h4,
         .building-block-card h4,
+        .semantic-card h4,
         .workflow-name,
         .verdict-source .verdict-name {
             color: var(--highlight);
@@ -277,6 +279,7 @@
         .ambiguity-card p,
         .quality-card p,
         .building-block-card p,
+        .semantic-card p,
         .workflow-step,
         .workflow-arrow,
         .verdict-source .verdict-name small {
@@ -482,15 +485,12 @@
             border: 0;
         }
 
-        .hypotheses-heading .step-index {
-            font-style: italic;
-        }
-
         .scenario-subtitle {
             font-family: var(--f-ui);
         }
         .scenario-terminal,
-        .fragments-card {
+        .fragments-card,
+        .analysis-card {
             background: var(--term);
             border: 2px solid var(--accent);
             border-radius: 14px;
@@ -544,10 +544,14 @@
         .scenario-diff tr.diff-delete td.line-number, .scenario-diff tr.diff-replace td.line-number { opacity: .75; }
         .scenario-diff td.changed-fragment { font-weight: 700; }
 
-        .fragments-label {
+        .fragments-label,
+        .components-label {
             font-size: 13px;
             color: var(--dim);
             text-align: right;
+        }
+
+        .fragments-label {
             margin-bottom: 8px;
         }
 
@@ -560,14 +564,36 @@
         .fragments-card .fragment-chip {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 24px;
             padding-left: 10px;
             border-left: 3px solid var(--fragment-accent);
         }
 
         .fragments-card .fragment-action {
-            color: var(--fragment-accent);
+            flex: 0 0 7ch;
+            text-align: left;
+            color: var(--text-primary);
             font-weight: 700;
+        }
+
+        .semantic-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .semantic-stack {
+            display: grid;
+            grid-template-rows: repeat(4, 110px);
+            gap: 24px;
+        }
+
+        .semantic-stack .semantic-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 16px 24px;
         }
 
         .scenario-diff td.arrow-cell { position: relative; padding: 0; background: none !important; }
@@ -638,7 +664,6 @@
             grid-column: 1 / -1;
             margin-top: 0;
         }
-        .analysis-card,
         .decision-card {
             background: var(--panel);
             border: 1px solid var(--line);
@@ -646,26 +671,25 @@
         }
 
         .analysis-card {
-            padding: 14px 18px 16px;
+            padding: 10px 16px 12px;
+            font-size: 13px;
         }
         .hypotheses-heading {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: baseline;
             margin-bottom: 10px;
         }
-        .hypotheses-heading .note { font-size: 13px; color: var(--text-secondary); }
-        .hypotheses-heading .note code,
         .analysis-note code { font-family: var(--f-mono); color: var(--text-primary); }
         .component-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .component-card {
-            border-radius: 10px;
+            border-radius: 14px;
             padding: 10px 12px;
             background: var(--panel-2);
-            border: 1px solid var(--line);
+            border: 2px solid var(--accent);
         }
-        .component-card.component-one { border-top: 3px solid var(--cyan); }
-        .component-card.component-two { border-top: 3px solid var(--green); }
+        .component-card.component-one { border-left: 3px solid var(--cyan); }
+        .component-card.component-two { border-left: 3px solid var(--green); }
         .component-card .component-title {
             font-family: var(--f-mono);
             font-size: 12px;
@@ -893,7 +917,8 @@
 
             .building-block-cards,
             .decisions-layout,
-            .component-grid {
+            .component-grid,
+            .semantic-layout {
                 grid-template-columns: 1fr;
             }
 
@@ -1247,33 +1272,54 @@
         <section class="slide">
             <div class="slide-content">
                 <h2>Semantic Engine: Fragments, Hypotheses, Components</h2>
-                <div class="fragments-card">
-                    <div class="fragments-label">Fragments: 4</div>
-                    <div class="fragments-grid">
-                        <div class="fragment-chip"><span class="fragment-action">del</span><span>col_03 <small>L:3</small></span></div>
-                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_03 <small>R:6</small></span></div>
-                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_07 <small>L:7</small></span></div>
-                        <div class="fragment-chip"><span class="fragment-action">rep</span><span>col_77 <small>R:7</small></span></div>
-                    </div>
-                </div>
-                <div class="analysis-card">
-                    <div class="hypotheses-heading">
-                        <span><span class="step-index">2</span> &middot; Hypotheses &nbsp;&rarr;&nbsp; <span class="step-index">3</span> &middot; Components</span>
-                        <span class="note">5 of 7 rules &middot; <code>&empty;</code> &mdash; stub</span>
-                    </div>
-                    <div class="component-grid">
-                        <div class="component-card component-one">
-                            <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                <div class="semantic-layout">
+                    <div class="semantic-main">
+                        <div class="fragments-card">
+                            <div class="fragments-label">Fragments: 4</div>
+                            <div class="fragments-grid">
+                                <div class="fragment-chip"><span class="fragment-action">delete</span><span>col_03 <small>L:3</small></span></div>
+                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_03 <small>R:6</small></span></div>
+                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
+                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
+                            </div>
                         </div>
-                        <div class="component-card component-two">
-                            <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                            <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                            <div class="merge-note">position + signature &rarr; single candidate link</div>
+                        <div class="analysis-card">
+                            <div class="hypotheses-heading">
+                                <span class="components-label">Components: 2</span>
+                            </div>
+                            <div class="component-grid">
+                                <div class="component-card component-one">
+                                    <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                                </div>
+                                <div class="component-card component-two">
+                                    <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                    <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                    <div class="merge-note">position + signature &rarr; single candidate link</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="semantic-stack">
+                        <div class="semantic-card">
+                            <h4>Fragment</h4>
+                            <p>A column on one side of a diff block with its properties and position.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Rule</h4>
+                            <p>A criterion that proposes possible correspondences between fragments.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Hypothesis</h4>
+                            <p>A possible correspondence between left and right fragments proposed by a rule.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Component</h4>
+                            <p>A group of fragments and hypotheses formed by the engine.</p>
                         </div>
                     </div>
                 </div>
