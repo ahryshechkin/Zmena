@@ -35,6 +35,8 @@
             --yellow: #f5c451;
             --violet: #b48cff;
             --cyan: #4dd4e6;
+            --teal-accent: #2a9d8f;
+            --steel-accent: #457b9d;
 
             --diff-muted: #8f9ab3;
             --fragment-bg: #0f1522;
@@ -61,6 +63,7 @@
             --f-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
 
             --row-h: 28px;
+            --compact-gap: 6px;
         }
 
         body {
@@ -557,7 +560,7 @@
         .fragments-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            gap: var(--compact-gap);
         }
 
         .fragments-card .fragment-chip {
@@ -565,8 +568,13 @@
             align-items: center;
             gap: 24px;
             padding-left: 10px;
-            border-left: 3px solid var(--fragment-accent);
+            border: 0;
+            border-left: 4px solid var(--fragment-accent);
+            border-radius: 4px;
         }
+        .fragments-card .fragment-chip--col-03 { border-left-color: var(--teal-accent); }
+        .fragments-card .fragment-chip--col-07,
+        .fragments-card .fragment-chip--col-77 { border-left-color: var(--steel-accent); }
 
         .fragments-card .fragment-action {
             flex: 0 0 7ch;
@@ -681,23 +689,22 @@
             margin-bottom: 10px;
         }
         .analysis-note code { font-family: var(--f-mono); color: var(--text-primary); }
-        .component-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        .component-grid { display: grid; grid-template-columns: 1fr; gap: var(--compact-gap); }
         .component-card {
-            border-radius: 14px;
+            border-radius: 4px;
             padding: 10px 16px 12px;
             background: var(--panel-2);
-            border: 2px solid var(--accent);
         }
-        .component-card.component-one { border-left: 3px solid var(--cyan); }
-        .component-card.component-two { border-left: 3px solid var(--green); }
+        .component-card.component-one { border-left: 4px solid var(--teal-accent); }
+        .component-card.component-two { border-left: 4px solid var(--steel-accent); }
         .component-card .component-title {
             font-family: var(--f-mono);
             font-size: 12px;
             color: var(--text-secondary);
             margin-bottom: 8px;
         }
-        .component-card.component-one .component-title b { color: var(--cyan); }
-        .component-card.component-two .component-title b { color: var(--green); }
+        .component-card.component-one .component-title b { color: var(--teal-accent); }
+        .component-card.component-two .component-title b { color: var(--steel-accent); }
         .hypothesis-line {
             display: grid;
             grid-template-columns: 140px 1fr 18px 1fr;
@@ -716,6 +723,7 @@
             white-space: nowrap;
             text-align: center;
         }
+        .hypothesis-rule + .fragment-chip { margin-left: 0.5cm; }
         .fragment-chip small { color: var(--dim); font-size: 11px; }
         .fragment-chip.empty-fragment { color: var(--dim); border-style: dashed; }
         .hypothesis-line .relation-arrow { color: var(--dim); text-align: center; }
@@ -1282,10 +1290,10 @@
                         <div class="fragments-card">
                             <div class="fragments-label">Fragments: 4</div>
                             <div class="fragments-grid">
-                                <div class="fragment-chip"><span class="fragment-action">delete</span><span>col_03 <small>L:3</small></span></div>
-                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_03 <small>R:6</small></span></div>
-                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
-                                <div class="fragment-chip"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-03"><span class="fragment-action">delete</span><span>col_03 <small>L:3</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-03"><span class="fragment-action">replace</span><span>col_03 <small>R:6</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-07"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-77"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
                             </div>
                         </div>
                         <div class="analysis-card">
