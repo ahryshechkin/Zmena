@@ -37,6 +37,8 @@
             --cyan: #4dd4e6;
             --teal-accent: #2a9d8f;
             --steel-accent: #457b9d;
+            --teal-glow: rgba(42, 157, 143, .18);
+            --steel-glow: rgba(69, 123, 157, .18);
 
             --diff-muted: #8f9ab3;
             --fragment-bg: #0f1522;
@@ -507,7 +509,6 @@
 
         .fragments-card {
             padding: 10px 16px 12px;
-            margin-bottom: 16px;
             font-size: 13px;
         }
         .terminal-table-wrap { padding: 8px 16px 6px; }
@@ -571,10 +572,66 @@
             border: 0;
             border-left: 4px solid var(--fragment-accent);
             border-radius: 4px;
+            cursor: default;
+            transition: background-color .2s ease, border-color .2s ease;
         }
         .fragments-card .fragment-chip--col-03 { border-left-color: var(--teal-accent); }
         .fragments-card .fragment-chip--col-07,
         .fragments-card .fragment-chip--col-77 { border-left-color: var(--steel-accent); }
+        .fragments-card .fragment-chip.is-lit { background: var(--steel-glow); }
+        .fragments-card .fragment-chip--col-03.is-lit { background: var(--teal-glow); }
+
+        .rules-panel {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 16px;
+            margin-top: 32px;
+        }
+        .rule-palette {
+            display: grid;
+            gap: var(--compact-gap);
+            justify-items: end;
+        }
+        .rule-row {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: var(--compact-gap);
+        }
+        .rules-count {
+            display: grid;
+            gap: 4px;
+            justify-items: end;
+            justify-self: end;
+            font-family: var(--f-mono);
+            text-align: right;
+            white-space: nowrap;
+        }
+        .rules-count-value {
+            font-size: 26px;
+            line-height: 1;
+            color: var(--violet);
+        }
+        .rules-count-label {
+            font-size: 11px;
+            line-height: 1.2;
+            letter-spacing: .12em;
+            color: var(--dim);
+            text-transform: uppercase;
+        }
+        .rule-chip {
+            font-family: var(--f-mono);
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px dashed var(--line);
+            color: var(--dim);
+            white-space: nowrap;
+            cursor: default;
+            transition: background-color .2s ease, border-color .2s ease;
+        }
+        .rule-chip.is-fired { color: var(--violet); border: 1px solid var(--violet-border); }
+        .rule-chip.is-lit { background: rgba(180, 140, 255, .18); }
 
         .fragments-card .fragment-action {
             flex: 0 0 7ch;
@@ -583,11 +640,18 @@
             font-weight: 700;
         }
 
+        .semantic-inputs {
+            display: grid;
+            gap: 16px;
+            align-content: start;
+        }
+
         .semantic-layout {
             display: grid;
             grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
             gap: 24px;
             align-items: start;
+            margin-bottom: 40px;
         }
 
         .building-bricks {
@@ -712,7 +776,11 @@
             align-items: center;
             font-family: var(--f-mono);
             font-size: 13px;
-            padding: 3px 0;
+            padding: 3px 6px;
+            margin: 0 -6px;
+            border-radius: 6px;
+            cursor: default;
+            transition: background-color .2s ease;
         }
         .hypothesis-rule { color: var(--violet); white-space: nowrap; }
         .fragment-chip {
@@ -727,6 +795,11 @@
         .fragment-chip small { color: var(--dim); font-size: 11px; }
         .fragment-chip.empty-fragment { color: var(--dim); border-style: dashed; }
         .hypothesis-line .relation-arrow { color: var(--dim); text-align: center; }
+        .component-card.component-one .hypothesis-line.is-lit { background: var(--teal-glow); }
+        .component-card.component-two .hypothesis-line.is-lit { background: var(--steel-glow); }
+        .fragments-card .fragment-chip:focus-visible,
+        .rule-chip:focus-visible,
+        .hypothesis-line:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
         .decision-card {
             padding: 14px 18px;
             display: flex;
@@ -1002,7 +1075,10 @@
         @media (prefers-reduced-motion: reduce) {
             .slide,
             .nav-dot,
-            .layer {
+            .layer,
+            .fragments-card .fragment-chip,
+            .rule-chip,
+            .hypothesis-line {
                 transition: none;
             }
 
@@ -1125,7 +1201,7 @@
                     </div>
                 </div>
                 <div class="section-gap">
-                    <h3>Orchestration Blocks</h3>
+                    <h3>Flow Primitives</h3>
                     <div class="building-block-cards">
                         <div class="building-block-card">
                             <h4>Workflow</h4>
@@ -1285,56 +1361,77 @@
         <section class="slide">
             <div class="slide-content">
                 <h2>Semantic Engine: Building the Interpretation Space</h2>
-                <div class="semantic-main">
-                    <div class="semantic-layout">
+                <div class="semantic-layout">
+                    <div class="semantic-inputs">
                         <div class="fragments-card">
                             <div class="fragments-label">Fragments: 4</div>
                             <div class="fragments-grid">
-                                <div class="fragment-chip fragment-chip--col-03"><span class="fragment-action">delete</span><span>col_03 <small>L:3</small></span></div>
-                                <div class="fragment-chip fragment-chip--col-03"><span class="fragment-action">replace</span><span>col_03 <small>R:6</small></span></div>
-                                <div class="fragment-chip fragment-chip--col-07"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
-                                <div class="fragment-chip fragment-chip--col-77"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-03" tabindex="0" data-fragment="L3"><span class="fragment-action">delete</span><span>col_03 <small>L:3</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-03" tabindex="0" data-fragment="R6"><span class="fragment-action">replace</span><span>col_03 <small>R:6</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-07" tabindex="0" data-fragment="L7"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
+                                <div class="fragment-chip fragment-chip--col-77" tabindex="0" data-fragment="R7"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
                             </div>
                         </div>
-                        <div class="analysis-card">
-                            <div class="hypotheses-heading">
-                                <span class="components-label">Components: 2</span>
+                        <div class="rules-panel">
+                            <div class="rules-count">
+                                <span class="rules-count-value">5 of 7</span>
+                                <span class="rules-count-label">fired</span>
                             </div>
-                            <div class="component-grid">
-                                <div class="component-card component-one">
-                                    <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                            <div class="rule-palette">
+                                <div class="rule-row">
+                                    <span class="rule-chip is-fired" tabindex="0" data-rule="delete">delete</span>
+                                    <span class="rule-chip" tabindex="0" data-rule="hunk-surplus-left">hunk surplus left</span>
                                 </div>
-                                <div class="component-card component-two">
-                                    <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
-                                    <div class="hypothesis-line"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                <div class="rule-row">
+                                    <span class="rule-chip is-fired" tabindex="0" data-rule="position">position</span>
+                                    <span class="rule-chip is-fired" tabindex="0" data-rule="signature">signature</span>
+                                </div>
+                                <div class="rule-row">
+                                    <span class="rule-chip is-fired" tabindex="0" data-rule="hunk-surplus-right">hunk surplus right</span>
+                                    <span class="rule-chip" tabindex="0" data-rule="insert">insert</span>
+                                    <span class="rule-chip is-fired" tabindex="0" data-rule="name">name</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="section-gap">
-                        <h3>Building Bricks</h3>
-                        <div class="building-bricks">
-                            <div class="semantic-card">
-                                <h4>Fragment</h4>
-                                <p>Column on one side of a diff block with its properties and position.</p>
+                    <div class="analysis-card">
+                        <div class="hypotheses-heading">
+                            <span class="components-label">Components: 2</span>
+                        </div>
+                        <div class="component-grid">
+                            <div class="component-card component-one">
+                                <div class="component-title"><b>Component 1</b> &middot; 4 fragments &middot; 3 hypotheses</div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="hunk-surplus-right" data-fragments="R6"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="delete" data-fragments="L3"><span class="hypothesis-rule">delete</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip empty-fragment">&empty;</span></div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="name" data-fragments="L3 R6"><span class="hypothesis-rule">name</span><span class="fragment-chip">col_03 <small>L:3</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_03 <small>R:6</small></span></div>
                             </div>
-                            <div class="semantic-card">
-                                <h4>Rule</h4>
-                                <p>Criterion that proposes possible correspondences between fragments.</p>
+                            <div class="component-card component-two">
+                                <div class="component-title"><b>Component 2</b> &middot; 3 fragments &middot; 3 hypotheses</div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="hunk-surplus-right" data-fragments="R7"><span class="hypothesis-rule">hunk surplus right</span><span class="fragment-chip empty-fragment">&empty;</span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="position" data-fragments="L7 R7"><span class="hypothesis-rule">position</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
+                                <div class="hypothesis-line" tabindex="0" data-rule="signature" data-fragments="L7 R7"><span class="hypothesis-rule">signature</span><span class="fragment-chip">col_07 <small>L:7</small></span><span class="relation-arrow">&rarr;</span><span class="fragment-chip">col_77 <small>R:7</small></span></div>
                             </div>
-                            <div class="semantic-card">
-                                <h4>Hypothesis</h4>
-                                <p>Possible correspondence between left and right fragments.</p>
-                            </div>
-                            <div class="semantic-card">
-                                <h4>Component</h4>
-                                <p>Group of fragments and hypotheses formed by the engine.</p>
-                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-gap">
+                    <h3>Building Blocks</h3>
+                    <div class="building-bricks">
+                        <div class="semantic-card">
+                            <h4>Fragment</h4>
+                            <p>Column on one side of a diff block with its properties and position.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Rule</h4>
+                            <p>Criterion that proposes possible matches between fragments.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Hypothesis</h4>
+                            <p>Possible correspondence between left and right fragments.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Component</h4>
+                            <p>Group of fragments and hypotheses formed by the engine.</p>
                         </div>
                     </div>
                 </div>
@@ -1508,7 +1605,7 @@
             }
 
             const target = event.target;
-            if (target instanceof Element && target.closest('button, a, input, textarea, select, [contenteditable="true"]')) {
+            if (target instanceof Element && target.closest('button, a, input, textarea, select, [contenteditable="true"], [tabindex]')) {
                 return;
             }
 
@@ -1520,6 +1617,79 @@
                 prevSlide();
             }
         });
+
+        const fragmentItems = Array.from(document.querySelectorAll('.fragments-card .fragment-chip'));
+        const hypothesisLines = Array.from(document.querySelectorAll('.hypothesis-line'));
+        const ruleChips = Array.from(document.querySelectorAll('.rule-chip'));
+
+        function clearHighlights() {
+            document.querySelectorAll('.is-lit').forEach((element) => element.classList.remove('is-lit'));
+        }
+
+        function fragmentIds(line) {
+            return line.dataset.fragments.split(' ');
+        }
+
+        function lightFragment(item) {
+            clearHighlights();
+            item.classList.add('is-lit');
+            hypothesisLines.forEach((line) => {
+                if (fragmentIds(line).includes(item.dataset.fragment)) {
+                    line.classList.add('is-lit');
+                    ruleChips.forEach((rule) => {
+                        if (rule.dataset.rule === line.dataset.rule) {
+                            rule.classList.add('is-lit');
+                        }
+                    });
+                }
+            });
+        }
+
+        function lightHypothesis(line) {
+            clearHighlights();
+            line.classList.add('is-lit');
+            fragmentIds(line).forEach((id) => {
+                fragmentItems.forEach((item) => {
+                    if (item.dataset.fragment === id) {
+                        item.classList.add('is-lit');
+                    }
+                });
+            });
+            ruleChips.forEach((rule) => {
+                if (rule.dataset.rule === line.dataset.rule) {
+                    rule.classList.add('is-lit');
+                }
+            });
+        }
+
+        function lightRule(rule) {
+            clearHighlights();
+            rule.classList.add('is-lit');
+            hypothesisLines.forEach((line) => {
+                if (line.dataset.rule !== rule.dataset.rule) {
+                    return;
+                }
+                line.classList.add('is-lit');
+                fragmentIds(line).forEach((id) => {
+                    fragmentItems.forEach((item) => {
+                        if (item.dataset.fragment === id) {
+                            item.classList.add('is-lit');
+                        }
+                    });
+                });
+            });
+        }
+
+        function bindHighlight(element, handler) {
+            element.addEventListener('mouseenter', () => handler(element));
+            element.addEventListener('focus', () => handler(element));
+            element.addEventListener('mouseleave', clearHighlights);
+            element.addEventListener('blur', clearHighlights);
+        }
+
+        fragmentItems.forEach((item) => bindHighlight(item, lightFragment));
+        hypothesisLines.forEach((line) => bindHighlight(line, lightHypothesis));
+        ruleChips.forEach((rule) => bindHighlight(rule, lightRule));
 
         showSlide(0);
     </script>
