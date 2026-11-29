@@ -563,6 +563,15 @@
             grid-template-columns: 1fr 1fr;
             gap: var(--compact-gap);
         }
+        .stub-legend {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--dim);
+        }
 
         .fragments-card .fragment-chip {
             display: flex;
@@ -572,20 +581,26 @@
             border: 0;
             border-left: 4px solid var(--fragment-accent);
             border-radius: 4px;
+            background: var(--panel-2);
             cursor: default;
-            transition: background-color .2s ease, border-color .2s ease;
+            transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
         }
         .fragments-card .fragment-chip--col-03 { border-left-color: var(--teal-accent); }
         .fragments-card .fragment-chip--col-07,
         .fragments-card .fragment-chip--col-77 { border-left-color: var(--steel-accent); }
-        .fragments-card .fragment-chip.is-lit { background: var(--steel-glow); }
-        .fragments-card .fragment-chip--col-03.is-lit { background: var(--teal-glow); }
+        .fragments-card .fragment-chip.is-lit {
+            background: var(--panel-2);
+            box-shadow: inset 0 0 0 999px var(--steel-glow);
+        }
+        .fragments-card .fragment-chip--col-03.is-lit {
+            box-shadow: inset 0 0 0 999px var(--teal-glow);
+        }
 
         .rules-panel {
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            gap: 16px;
+            gap: 32px;
             margin-top: 32px;
         }
         .rule-palette {
@@ -608,12 +623,13 @@
             white-space: nowrap;
         }
         .rules-count-value {
-            font-size: 26px;
+            font-size: 38px;
             line-height: 1;
+            word-spacing: -0.26em;
             color: var(--violet);
         }
         .rules-count-label {
-            font-size: 11px;
+            font-size: 12px;
             line-height: 1.2;
             letter-spacing: .12em;
             color: var(--dim);
@@ -1371,6 +1387,10 @@
                                 <div class="fragment-chip fragment-chip--col-07" tabindex="0" data-fragment="L7"><span class="fragment-action">replace</span><span>col_07 <small>L:7</small></span></div>
                                 <div class="fragment-chip fragment-chip--col-77" tabindex="0" data-fragment="R7"><span class="fragment-action">replace</span><span>col_77 <small>R:7</small></span></div>
                             </div>
+                            <div class="stub-legend">
+                                <span>&empty;</span>
+                                <span>&mdash; stub</span>
+                            </div>
                         </div>
                         <div class="rules-panel">
                             <div class="rules-count">
@@ -1431,7 +1451,7 @@
                         </div>
                         <div class="semantic-card">
                             <h4>Component</h4>
-                            <p>Group of fragments and hypotheses formed by the engine.</p>
+                            <p>Group of fragments and hypotheses shared the same problem.</p>
                         </div>
                     </div>
                 </div>
@@ -1691,7 +1711,68 @@
         hypothesisLines.forEach((line) => bindHighlight(line, lightHypothesis));
         ruleChips.forEach((rule) => bindHighlight(rule, lightRule));
 
+        const rulesPanel = document.querySelector('.rules-panel');
+        const rulesCount = document.querySelector('.rules-count');
+        const rulesBoundary = document.querySelector('.rule-palette .rule-chip[data-rule="hunk-surplus-right"]');
+        const secondComponent = document.querySelector('.component-card.component-two');
+        const slideContent = rulesPanel ? rulesPanel.closest('.slide-content') : null;
+        const wideLayout = window.matchMedia('(min-width: 769px)');
+
+        function alignRulesPanelWithSecondComponent() {
+            if (!rulesPanel || !secondComponent) {
+                return;
+            }
+
+            rulesPanel.style.marginTop = '';
+
+            if (!wideLayout.matches) {
+                return;
+            }
+
+            const currentMargin = Number.parseFloat(getComputedStyle(rulesPanel).marginTop) || 0;
+            const panelRect = rulesPanel.getBoundingClientRect();
+            const componentRect = secondComponent.getBoundingClientRect();
+            const panelCenter = panelRect.top + panelRect.height / 2;
+            const componentCenter = componentRect.top + componentRect.height / 2;
+
+            rulesPanel.style.marginTop = `${Math.max(0, currentMargin + componentCenter - panelCenter)}px`;
+        }
+
+        function centerRulesCountBetweenSlideAndRules() {
+            if (!rulesCount || !rulesBoundary || !slideContent) {
+                return;
+            }
+
+            rulesCount.style.transform = '';
+
+            if (!wideLayout.matches) {
+                return;
+            }
+
+            const contentRect = slideContent.getBoundingClientRect();
+            const boundaryRect = rulesBoundary.getBoundingClientRect();
+            const countRect = rulesCount.getBoundingClientRect();
+            const targetCenter = (contentRect.left + boundaryRect.left) / 2;
+            const minCenter = contentRect.left + countRect.width / 2;
+            const maxCenter = boundaryRect.left - countRect.width / 2;
+            const safeCenter = Math.max(minCenter, Math.min(targetCenter, maxCenter));
+            const countCenter = countRect.left + countRect.width / 2;
+
+            rulesCount.style.transform = `translateX(${safeCenter - countCenter}px)`;
+        }
+
+        function alignRulesBlock() {
+            alignRulesPanelWithSecondComponent();
+            centerRulesCountBetweenSlideAndRules();
+        }
+
         showSlide(0);
+        alignRulesBlock();
+        window.addEventListener('resize', alignRulesBlock);
+        wideLayout.addEventListener('change', alignRulesBlock);
+        if (document.fonts) {
+            document.fonts.ready.then(alignRulesBlock);
+        }
     </script>
 </body>
 </html>
