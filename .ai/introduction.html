@@ -557,7 +557,7 @@
 
         .fragments-label,
         .decisions-label {
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .fragments-grid {
@@ -849,7 +849,14 @@
         }
         .candidate-link .relation-arrow { margin: 0 8px; }
         .candidate-link .candidate-score { font-weight: 700; }
+        .candidate-link small,
+        .candidate-pair small {
+            color: var(--dim);
+            font-size: 11px;
+            font-weight: 400;
+        }
         .winning-link {
+            border: 1px solid var(--cyan);
             border-radius: 10px;
             padding: 7px 12px;
             background: var(--panel-2);
@@ -920,6 +927,10 @@
             margin-bottom: 20px;
         }
 
+        .decisions-intro {
+            margin-bottom: 10px;
+        }
+
         .compact-list {
             font-size: 1.1rem;
             padding-left: 0;
@@ -931,6 +942,10 @@
 
         .section-gap {
             margin-top: 30px;
+        }
+
+        .section-gap--decisions {
+            margin-top: 40px;
         }
 
         .building-block-cards,
@@ -1492,15 +1507,19 @@
         <section class="slide">
             <div class="slide-content">
                 <h2>Semantic Engine: Resolving the Interpretation</h2>
+                <p class="section-intro decisions-intro">
+                    Decision is a set of scored candidate links and selected winning links for a component.
+                    Winners do not conflict. Each fragment belongs to at most one winning link.
+                </p>
                 <div class="decisions-group">
                     <div class="decisions-label">Decisions: 2</div>
                     <div class="decisions-layout">
                         <div class="decision-card component-one">
                             <div class="component-title"><b>Decision 1</b> &middot; 3 candidates &middot; 1 winners</div>
-                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="candidate-score">0</span></div>
-                            <div class="candidate-link"><span>col_03 (L:3)<span class="relation-arrow">&rarr;</span>&empty;</span><span class="candidate-score">0</span></div>
+                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_03 <small>R:6</small></span><span class="candidate-score">0</span></div>
+                            <div class="candidate-link"><span>col_03 <small>L:3</small><span class="relation-arrow">&rarr;</span>&empty;</span><span class="candidate-score">0</span></div>
                             <div class="winning-link">
-                                <div class="winner-summary"><span class="diff-badge move">MOVE</span><span class="candidate-pair">col_03 (L:3)<span class="relation-arrow">&rarr;</span>col_03 (R:6)</span><span class="winner-score">1.7</span></div>
+                                <div class="winner-summary"><span class="diff-badge move">MOVE</span><span class="candidate-pair">col_03 <small>L:3</small><span class="relation-arrow">&rarr;</span>col_03 <small>R:6</small></span><span class="winner-score">1.7</span></div>
                                 <div class="evidence-row score-negative"><span class="score-value">&minus;1.2</span><span class="negative-bar"><span class="score-bar" data-score="-1.2"></span></span><span class="positive-bar"></span><span class="evidence-name">block mismatch</span><span class="evidence-kind">heuristic</span></div>
                                 <div class="evidence-row score-positive"><span class="score-value">+2.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+2.0"></span></span><span class="evidence-name">name similarity</span><span class="evidence-kind">heuristic</span></div>
                                 <div class="evidence-row score-positive"><span class="score-value">+0.9</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.9"></span></span><span class="evidence-name">column swap</span><span class="evidence-kind evidence-kind--lens">lens</span></div>
@@ -1508,21 +1527,25 @@
                         </div>
                         <div class="decision-card component-two">
                             <div class="component-title"><b>Decision 2</b> &middot; 2 candidates &middot; 1 winners</div>
-                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="candidate-score">0</span></div>
+                            <div class="candidate-link"><span>&empty;<span class="relation-arrow">&rarr;</span>col_77 <small>R:7</small></span><span class="candidate-score">0</span></div>
                             <div class="winning-link">
-                                <div class="winner-summary"><span class="diff-badge rename">RENAME</span><span class="candidate-pair">col_07 (L:7)<span class="relation-arrow">&rarr;</span>col_77 (R:7)</span><span class="winner-score">1.6</span></div>
+                                <div class="winner-summary"><span class="diff-badge rename">RENAME</span><span class="candidate-pair">col_07 <small>L:7</small><span class="relation-arrow">&rarr;</span>col_77 <small>R:7</small></span><span class="winner-score">1.6</span></div>
                                 <div class="evidence-row score-positive"><span class="score-value">+0.6</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+0.6"></span></span><span class="evidence-name">position similarity</span><span class="evidence-kind">heuristic</span></div>
                                 <div class="evidence-row score-positive"><span class="score-value">+1.0</span><span class="negative-bar"></span><span class="positive-bar"><span class="score-bar" data-score="+1.0"></span></span><span class="evidence-name">signature similarity</span><span class="evidence-kind">heuristic</span></div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="section-gap">
+                <div class="section-gap section-gap--decisions">
                     <h3>Building Blocks</h3>
                     <div class="building-bricks">
                         <div class="semantic-card">
                             <h4>Link</h4>
                             <p>Candidate correspondence between two fragments with evidence for and against it.</p>
+                        </div>
+                        <div class="semantic-card">
+                            <h4>Evidence</h4>
+                            <p>Weighted reason for or against a hypothesis, contributing to a link score.</p>
                         </div>
                         <div class="semantic-card">
                             <h4>Heuristic</h4>
@@ -1531,10 +1554,6 @@
                         <div class="semantic-card">
                             <h4>Lens</h4>
                             <p>Criterion for the global reassessment of a candidate link in context.</p>
-                        </div>
-                        <div class="semantic-card">
-                            <h4>Decision</h4>
-                            <p>Scored candidate links with non-conflicting winning links for a component.</p>
                         </div>
                     </div>
                 </div>
