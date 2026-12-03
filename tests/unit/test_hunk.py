@@ -53,7 +53,7 @@ class TestHunk(unittest.TestCase):
         self.assertEqual("", self.hunk.left_line(2))
 
     def test_left_lineno_in_range(self):
-        self.assertEqual(4, self.hunk.left_lineno(0))
+        self.assertEqual("4", self.hunk.left_lineno(0))
 
     def test_left_lineno_out_of_range(self):
         self.assertEqual("", self.hunk.left_lineno(2))
@@ -71,7 +71,7 @@ class TestHunk(unittest.TestCase):
         self.assertEqual("", self.hunk.right_line(3))
 
     def test_right_lineno_in_range(self):
-        self.assertEqual(6, self.hunk.right_lineno(2))
+        self.assertEqual("6", self.hunk.right_lineno(2))
 
     def test_right_lineno_out_of_range(self):
         self.assertEqual("", self.hunk.right_lineno(3))
