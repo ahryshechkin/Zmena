@@ -1,46 +1,47 @@
+from zmena.domain.semantic_engine.core.span import Span
 from zmena.domain.semantic_engine.kinds.opcode import OpcodeKind
 
 
 class Hunk:
-    def __init__(self, opcode, left, right):
-        self.opcode = OpcodeKind(opcode)
-        self.left = left
-        self.right = right
+    def __init__(self, opcode: str, left: Span, right: Span) -> None:
+        self.opcode: OpcodeKind = OpcodeKind(opcode)
+        self.left: Span = left
+        self.right: Span = right
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Hunk(opcode={self.opcode})"
 
-    def kind(self):
+    def kind(self) -> OpcodeKind:
         return self.opcode
 
-    def fingerprint(self):
+    def fingerprint(self) -> str:
         return f"{self.left.fingerprint()}{self.right.fingerprint()}"
 
-    def left_line(self, offset):
+    def left_line(self, offset: int) -> str:
         if offset < self.left_range():
             return self.left.line(offset)
         return ""
 
-    def left_lineno(self, offset):
+    def left_lineno(self, offset: int) -> str:
         if offset < self.left_range():
-            return self.left.lineno(offset + 1)
+            return str(self.left.lineno(offset + 1))
         return ""
 
-    def left_range(self):
+    def left_range(self) -> int:
         return self.left.range()
 
-    def right_line(self, offset):
+    def right_line(self, offset: int) -> str:
         if offset < self.right_range():
             return self.right.line(offset)
         return ""
 
-    def right_lineno(self, offset):
+    def right_lineno(self, offset: int) -> str:
         if offset < self.right_range():
-            return self.right.lineno(offset + 1)
+            return str(self.right.lineno(offset + 1))
         return ""
 
-    def right_range(self):
+    def right_range(self) -> int:
         return self.right.range()
 
-    def height(self):
+    def height(self) -> int:
         return max(self.left.range(), self.right.range())

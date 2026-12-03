@@ -1,8 +1,8 @@
 class Span:
     def __init__(self, lines: list[str], low: int, high: int) -> None:
-        self.lines = lines
-        self.low = low
-        self.high = high
+        self.lines: list[str] = lines
+        self.low: int = low
+        self.high: int = high
 
     def __repr__(self) -> str:
         return f"Span(lines={len(self.lines)},low={self.low},high={self.high})"
