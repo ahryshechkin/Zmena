@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from zmena.application.handoffs.test_suite.records.fragment import FragmentRecord  # noqa: TC001
+from zmena.application.handoffs.test_suite.records.fragment import FragmentRecord
 
 
 @dataclass

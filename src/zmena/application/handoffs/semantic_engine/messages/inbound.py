@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from zmena.domain.migration_forge.dialects.dialect import Dialect  # noqa: TC001
+from zmena.domain.migration_forge.dialects.dialect import Dialect
 
 
 @dataclass
