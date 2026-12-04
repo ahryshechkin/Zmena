@@ -22,10 +22,10 @@ class Hunk:
             return self.left.line(offset)
         return ""
 
-    def left_lineno(self, offset: int) -> str:
+    def left_lineno(self, offset: int) -> int | None:
         if offset < self.left_range():
-            return str(self.left.lineno(offset + 1))
-        return ""
+            return self.left.lineno(offset + 1)
+        return None
 
     def left_range(self) -> int:
         return self.left.range()
@@ -35,10 +35,10 @@ class Hunk:
             return self.right.line(offset)
         return ""
 
-    def right_lineno(self, offset: int) -> str:
+    def right_lineno(self, offset: int) -> int | None:
         if offset < self.right_range():
-            return str(self.right.lineno(offset + 1))
-        return ""
+            return self.right.lineno(offset + 1)
+        return None
 
     def right_range(self) -> int:
         return self.right.range()
