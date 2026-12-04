@@ -48,9 +48,9 @@ class SQLDiffReport(BasicReport):
         line = (
             f"{hunk.kind():>7} | "
             f"{hunk.fingerprint():>11} | "
-            f"{hunk.left_lineno(offset):>6} | "
+            f"{hunk.left_lineno(offset) or '':>6} | "
             f"{hunk.left_line(offset):<{self.width_left()}} | "
-            f"{hunk.right_lineno(offset):>6} | "
+            f"{hunk.right_lineno(offset) or '':>6} | "
             f"{hunk.right_line(offset):<{self.width_right()}}"
         )
 
