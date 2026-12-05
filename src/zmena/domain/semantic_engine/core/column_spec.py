@@ -10,17 +10,17 @@ class ColumnSpec:
         re.IGNORECASE,
     )
 
-    def __init__(self, line):
-        self.match = self.PATTERN.search(line)
+    def __init__(self, line: str) -> None:
+        self.match: re.Match[str] | None = self.PATTERN.search(line)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"ColumnSpec(line={self.match.string})"
 
-    def name(self):
+    def name(self) -> str:
         return self.match.group("name")
 
-    def data_type(self):
+    def data_type(self) -> str:
         return self.match.group("data_type")
 
-    def nullable(self):
+    def nullable(self) -> bool:
         return not self.match.group("constraint")
