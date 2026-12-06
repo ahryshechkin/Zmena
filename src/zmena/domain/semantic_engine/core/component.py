@@ -1,22 +1,25 @@
+from zmena.domain.semantic_engine.core.hypothesis import Hypothesis
 from zmena.domain.semantic_engine.core.link import Link
+from zmena.domain.semantic_engine.fragments.fragment import Fragment
+from zmena.domain.semantic_engine.heuristics.heuristic import Heuristic
 
 
 class Component:
-    def __init__(self, heuristics):
-        self.heuristics = heuristics
-        self.fragments = set()
-        self.hypotheses = set()
+    def __init__(self, heuristics: list[Heuristic]) -> None:
+        self.heuristics: list[Heuristic] = heuristics
+        self.fragments: set[Fragment] = set()
+        self.hypotheses: set[Hypothesis] = set()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Component(fragments={len(self.fragments)},hypotheses={len(self.hypotheses)})"
 
-    def add(self, hypothesis):
+    def add(self, hypothesis: Hypothesis) -> None:
         left, right = hypothesis.key()
         self.fragments.add(left)
         self.fragments.add(right)
         self.hypotheses.add(hypothesis)
 
-    def assess(self):
+    def assess(self) -> list[Link]:
         seen_keys = set()
         links = []
 
