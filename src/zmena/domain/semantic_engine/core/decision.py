@@ -1,14 +1,17 @@
-class Decision:
-    def __init__(self, links):
-        self.links = links
+from zmena.domain.semantic_engine.core.link import Link
 
-    def __repr__(self):
+
+class Decision:
+    def __init__(self, links: list[Link]) -> None:
+        self.links: list[Link] = links
+
+    def __repr__(self) -> str:
         return f"Decision(links={len(self.links)})"
 
-    def candidates(self):
+    def candidates(self) -> list[Link]:
         return self.links
 
-    def winners(self):
+    def winners(self) -> list[Link]:
         occupied_fragments = set()
         links = []
 
