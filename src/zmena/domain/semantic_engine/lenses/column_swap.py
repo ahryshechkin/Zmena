@@ -1,13 +1,15 @@
+from zmena.domain.semantic_engine.core.context import Context
 from zmena.domain.semantic_engine.core.evidence import Evidence
+from zmena.domain.semantic_engine.core.link import Link
 from zmena.domain.semantic_engine.kinds.lens import LensKind
 from zmena.domain.semantic_engine.lenses.lens import Lens
 
 
 class ColumnSwapLens(Lens):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(LensKind.COLUMN_SWAP)
 
-    def evaluate(self, link, context):
+    def evaluate(self, link: Link, context: Context) -> list[Evidence]:
         left, right = link.fragments()
         if not left.same_name_but_different_block_as(right):
             return []
