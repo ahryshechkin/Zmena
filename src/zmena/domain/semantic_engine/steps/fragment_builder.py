@@ -2,19 +2,20 @@ from difflib import SequenceMatcher
 
 from zmena.domain.semantic_engine.core.hunk import Hunk
 from zmena.domain.semantic_engine.core.span import Span
+from zmena.domain.semantic_engine.fragments.fragment import Fragment
 from zmena.domain.semantic_engine.fragments.left import LeftFragment
 from zmena.domain.semantic_engine.fragments.right import RightFragment
 from zmena.domain.semantic_engine.kinds.opcode import OpcodeKind
 
 
 class FragmentBuilder:
-    def __init__(self):
-        self.sm = SequenceMatcher()
+    def __init__(self) -> None:
+        self.sm: SequenceMatcher = SequenceMatcher()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "FragmentBuilder"
 
-    def build(self, before, after):
+    def build(self, before: list[str], after: list[str]) -> list[Fragment]:
         self.sm.set_seqs(before, after)
 
         fragments = []
