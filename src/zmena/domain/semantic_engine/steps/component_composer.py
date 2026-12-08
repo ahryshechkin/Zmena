@@ -1,18 +1,20 @@
 from collections import defaultdict
 
 from zmena.domain.semantic_engine.core.component import Component
+from zmena.domain.semantic_engine.core.hypothesis import Hypothesis
 from zmena.domain.semantic_engine.presets.heuristics import HeuristicPreset
+from zmena.domain.semantic_engine.presets.preset import Preset
 
 
 class ComponentComposer:
-    def __init__(self, hypotheses):
-        self.hypotheses = hypotheses
-        self.preset = HeuristicPreset()
+    def __init__(self, hypotheses: list[Hypothesis]) -> None:
+        self.hypotheses: list[Hypothesis] = hypotheses
+        self.preset: Preset = HeuristicPreset()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"ComponentComposer(hypotheses={len(self.hypotheses)})"
 
-    def compose(self):
+    def compose(self) -> list[Component]:
         fragment_to_hypotheses = defaultdict(set)
         for hypothesis in self.hypotheses:
             left, right = hypothesis.key()
