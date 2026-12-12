@@ -1,6 +1,9 @@
-class Criterion:
-    def __init__(self, kind):
-        self.kind = kind
+from zmena.domain.delta_crawler.kinds.criterion import CriterionKind
 
-    def __repr__(self):
+
+class Criterion:
+    def __init__(self, kind: CriterionKind) -> None:
+        self.kind: CriterionKind = kind
+
+    def __repr__(self) -> str:
         return f"Criterion(kind={self.kind})"
