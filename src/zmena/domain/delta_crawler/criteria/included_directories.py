@@ -1,15 +1,16 @@
 from pathlib import Path
 
+from zmena.domain.delta_crawler.core.diff_entry import DiffEntry
 from zmena.domain.delta_crawler.criteria.criterion import Criterion
 from zmena.domain.delta_crawler.kinds.criterion import CriterionKind
 
 
 class IncludedDirectoriesCriterion(Criterion):
-    def __init__(self, included_directories):
+    def __init__(self, included_directories: list[str]) -> None:
         super().__init__(CriterionKind.INCLUDED_DIRECTORIES)
-        self.included_directories = included_directories
+        self.included_directories: list[str] = included_directories
 
-    def apply(self, entries):
+    def apply(self, entries: list[DiffEntry]) -> list[DiffEntry]:
         if not self.included_directories:
             return entries
 
