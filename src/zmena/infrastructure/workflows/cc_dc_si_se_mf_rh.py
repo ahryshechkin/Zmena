@@ -49,7 +49,7 @@ for dco_message in pipeline.run():
     pipeline = MigrationForgePipeline(mfi_message)
     mfo_message = pipeline.run()
 
-    handoff = DeltaCrawlerToReportHubHandoff(dco_message, sio_message, seo_message)
+    handoff = DeltaCrawlerToReportHubHandoff(dco_message, sio_message, seo_message, mfo_message)
     rhi_message = handoff.prepare()
 
     report = ReportHub(rhi_message)
