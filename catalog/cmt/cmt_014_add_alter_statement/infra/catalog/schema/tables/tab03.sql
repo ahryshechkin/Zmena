@@ -1,0 +1,16 @@
+CREATE TABLE tab_03 (
+    col_01 INT NOT NULL,
+    col_02 VARCHAR(50) NOT NULL,
+    col_03 VARCHAR(200),
+    col_04 VARCHAR(50) NOT NULL,
+    col_05 VARCHAR(50),
+    col_06 INT NOT NULL,
+    col_07 VARCHAR(1) NOT NULL,
+    col_08 DATE NOT NULL,
+    col_09 TIMESTAMP NOT NULL,
+    col_10 TIMESTAMP NOT NULL
+);
+
+ALTER tab_03 ALTER COLUMN col_06 DROP NOT NULL;
+CREATE VIEW vw_tab_03 AS SELECT col_01, col_02 FROM tab_03;
+CREATE INDEX idx_col_03 ON tab_03 (col_03);
