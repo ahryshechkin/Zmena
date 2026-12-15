@@ -3,8 +3,8 @@ from sqlglot import exp
 
 
 class Document:
-    def __init__(self, text):
-        self.ast = sqlglot.parse(text)
+    def __init__(self, text: str) -> None:
+        self.ast: list[exp.Expr | None] = sqlglot.parse(text)
 
     def tables(self) -> list[exp.Create]:
         return [
