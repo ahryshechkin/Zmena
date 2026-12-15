@@ -13,4 +13,5 @@ CREATE TABLE tab_03 (
 
 ALTER TABLE tab_03 ALTER COLUMN col_06 DROP NOT NULL;
 CREATE VIEW vw_tab_03 AS SELECT col_01, col_02 FROM tab_03;
-CREATE INDEX idx_col_03 ON tab_03 (col_03);
+CREATE INDEX idx_col_01 ON tab_03 (col_01);
+CREATE INDEX idx_col_02 ON tab_03 (col_02);
