@@ -1,6 +1,8 @@
 import sqlglot
 from sqlglot import exp
 
+from zmena.domain.sql_intake.kinds.sql_object import SQLObjectKind
+
 
 class Document:
     def __init__(self, text: str) -> None:
@@ -14,7 +16,7 @@ class Document:
             statement
             for statement in self.ast
             if isinstance(statement, exp.Create)
-            if statement.kind == "INDEX"
+            if statement.kind == SQLObjectKind.INDEX
         ]
 
     def tables(self) -> list[exp.Create]:
@@ -22,7 +24,7 @@ class Document:
             statement
             for statement in self.ast
             if isinstance(statement, exp.Create)
-            if statement.kind == "TABLE"
+            if statement.kind == SQLObjectKind.TABLE
         ]
 
     def views(self) -> list[exp.Create]:
@@ -30,7 +32,7 @@ class Document:
             statement
             for statement in self.ast
             if isinstance(statement, exp.Create)
-            if statement.kind == "VIEW"
+            if statement.kind == SQLObjectKind.VIEW
         ]
 
     def summary(self) -> dict[str, int]:
