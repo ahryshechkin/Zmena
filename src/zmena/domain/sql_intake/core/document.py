@@ -32,3 +32,11 @@ class Document:
 
     def alters(self) -> list[exp.Alter]:
         return [statement for statement in self.ast if isinstance(statement, exp.Alter)]
+
+    def summary(self) -> dict[str, int]:
+        return {
+            "tables": len(self.tables()),
+            "views": len(self.views()),
+            "indices": len(self.indices()),
+            "alters": len(self.alters()),
+        }
