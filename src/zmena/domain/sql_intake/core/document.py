@@ -13,3 +13,22 @@ class Document:
             if isinstance(statement, exp.Create)
             if statement.kind == "TABLE"
         ]
+
+    def views(self) -> list[exp.Create]:
+        return [
+            statement
+            for statement in self.ast
+            if isinstance(statement, exp.Create)
+            if statement.kind == "VIEW"
+        ]
+
+    def indices(self) -> list[exp.Create]:
+        return [
+            statement
+            for statement in self.ast
+            if isinstance(statement, exp.Create)
+            if statement.kind == "INDEX"
+        ]
+
+    def alters(self) -> list[exp.Alter]:
+        return [statement for statement in self.ast if isinstance(statement, exp.Alter)]
