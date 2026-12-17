@@ -10,6 +10,16 @@ class FSCommand:
     def __repr__(self):
         return f"FSCommand(root_dir={self.root_dir})"
 
+    def clear(self):
+        for path in Path(self.root_dir).iterdir():
+            if path.name == ".git":
+                continue
+
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+
     def mkdir(self):
         Path(self.root_dir).mkdir(parents=True, exist_ok=True)
 
