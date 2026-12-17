@@ -20,6 +20,7 @@ class CommitCatalog:
         for path in self.directory.cmt().iterdir():
             parts = path.name.split("_")
 
+            fs.clear()
             fs.copy(src=path)
             git.add()
             git.commit(f"feat: {' '.join(parts[2:])}")
@@ -39,6 +40,7 @@ class CommitCatalog:
         for path in self.directory.cmt().iterdir():
             parts = path.name.split("_")
 
+            fs.clear()
             fs.copy(src=path)
             git.add()
             git.commit(f"feat: {' '.join(parts[2:])}")
