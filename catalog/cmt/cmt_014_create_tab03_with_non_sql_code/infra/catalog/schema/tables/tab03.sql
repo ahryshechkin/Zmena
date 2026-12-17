@@ -1,3 +1,5 @@
+print("Run script01");
+
 CREATE TABLE tab_03 (
     col_01 INT NOT NULL,
     col_02 VARCHAR(50) NOT NULL,
