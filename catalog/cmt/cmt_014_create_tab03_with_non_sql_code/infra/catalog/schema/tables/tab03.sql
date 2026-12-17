@@ -1,6 +1,4 @@
-print("Run non-SQL code")
-
-CREATE TABLE tab_02 (
+CREATE TABLE tab_03 (
     col_01 INT NOT NULL,
     col_02 VARCHAR(50) NOT NULL,
     col_03 VARCHAR(200),

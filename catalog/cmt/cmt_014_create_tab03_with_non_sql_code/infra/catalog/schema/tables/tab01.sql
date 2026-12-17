@@ -10,6 +10,3 @@ CREATE TABLE tab_01 (
     col_09 TIMESTAMP NOT NULL,
     col_10 TIMESTAMP NOT NULL
 );
-
-CREATE VIEW vw_tab_01 AS SELECT col_01, col_02 FROM tab_01;
-CREATE INDEX idx_col_01 ON tab_01 (col_01);
