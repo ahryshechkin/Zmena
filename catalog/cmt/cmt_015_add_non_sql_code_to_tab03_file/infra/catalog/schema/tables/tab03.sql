@@ -1,4 +1,4 @@
-print("Run script01");
+print("Run script03");
 
 CREATE TABLE tab_03 (
     col_01 INT NOT NULL,
@@ -12,3 +12,7 @@ CREATE TABLE tab_03 (
     col_09 TIMESTAMP NOT NULL,
     col_10 TIMESTAMP NOT NULL
 );
+
+print("Run script03");
+
+CREATE INDEX idx_01 ON tab_03 (col_01);
