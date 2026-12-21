@@ -12,5 +12,5 @@ CREATE TABLE tab_02 (
 );
 
 ALTER TABLE tab_02 ALTER COLUMN col_06 SET NOT NULL;
-CREATE INDEX idx_01 ON tab_02 (col_01);
-CREATE INDEX idx_02 ON tab_02 (col_02);
+CREATE INDEX idx_02_01 ON tab_02 (col_01);
+CREATE INDEX idx_02_02 ON tab_02 (col_02);
