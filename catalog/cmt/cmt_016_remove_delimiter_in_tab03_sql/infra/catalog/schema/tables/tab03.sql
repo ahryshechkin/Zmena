@@ -15,4 +15,4 @@ CREATE TABLE tab_03 (
 
 print("Run script03")
 
-CREATE INDEX idx_01 ON tab_03 (col_01);
+CREATE INDEX idx_03_01 ON tab_03 (col_01);

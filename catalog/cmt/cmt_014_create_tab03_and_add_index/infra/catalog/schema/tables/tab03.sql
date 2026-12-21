@@ -11,4 +11,4 @@ CREATE TABLE tab_03 (
     col_10 TIMESTAMP NOT NULL
 );
 
-CREATE INDEX idx_01 ON tab_03 (col_01);
+CREATE INDEX idx_03_01 ON tab_03 (col_01);
