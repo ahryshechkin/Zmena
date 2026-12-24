@@ -23,19 +23,19 @@ class Token:
 
 TOKEN_PATTERN = re.compile(
     r"""
-      (?P<space>\s+)
-    | (?P<comment>--[^\n]*|\#[^\n]*|/\*[\s\S]*?\*/)
-    | (?P<triple>\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?''')
-    | (?P<single>'(?:''|\\[\s\S]|[^'\\])*')
-    | (?P<double>"(?:""|\\[\s\S]|[^"\\])*")
-    | (?P<backtick>`(?:``|[^`])*`)
-    | (?P<dollar>
+      (?P<space>\s+) |
+      (?P<comment>--[^\n]*|\#[^\n]*|/\*[\s\S]*?\*/) |
+      (?P<triple>\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?''') |
+      (?P<single>'(?:''|\\[\s\S]|[^'\\])*') |
+      (?P<double>"(?:""|\\[\s\S]|[^"\\])*") |
+      (?P<backtick>`(?:``|[^`])*`) |
+      (?P<dollar>
           (?P<delimiter>\$(?:[A-Za-z_][A-Za-z_0-9]*)?\$)
           [\s\S]*?
           (?P=delimiter)
-      )
-    | (?P<word>[A-Za-z_][A-Za-z_0-9$]*)
-    | (?P<symbol>[^\s])
+      ) |
+      (?P<word>[A-Za-z_][A-Za-z_0-9$]*) |
+      (?P<symbol>[^\s]) |
     """,
     re.VERBOSE,
 )
@@ -202,3 +202,4 @@ CREATE INDEX events_id_idx ON public.events (id)
 """
 
 r = CreateTableExtractor().extract(document)
+print(r)
