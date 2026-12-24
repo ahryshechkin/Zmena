@@ -29,11 +29,6 @@ TOKEN_PATTERN = re.compile(
       (?P<single>'(?:''|\\[\s\S]|[^'\\])*') |
       (?P<double>"(?:""|\\[\s\S]|[^"\\])*") |
       (?P<backtick>`(?:``|[^`])*`) |
-      (?P<dollar>
-          (?P<delimiter>\$(?:[A-Za-z_][A-Za-z_0-9]*)?\$)
-          [\s\S]*?
-          (?P=delimiter)
-      ) |
       (?P<word>[A-Za-z_][A-Za-z_0-9$]*) |
       (?P<symbol>[^\s]) |
     """,
