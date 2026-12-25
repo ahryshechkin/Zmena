@@ -30,7 +30,7 @@ TOKEN_PATTERN = re.compile(
       (?P<double>"(?:""|\\[\s\S]|[^"\\])*") |
       (?P<backtick>`(?:``|[^`])*`) |
       (?P<word>[A-Za-z_][A-Za-z_0-9$]*) |
-      (?P<symbol>[^\s]) |
+      (?P<symbol>\S) |
     """,
     re.VERBOSE,
 )
