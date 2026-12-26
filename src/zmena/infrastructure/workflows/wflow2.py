@@ -13,14 +13,6 @@ class SqlFragment:
     end: int
 
 
-@dataclass(frozen=True)
-class Token:
-    kind: str
-    value: str
-    start: int
-    end: int
-
-
 TOKEN_PATTERN = re.compile(
     r"""
       (?P<space>\s+) |
@@ -66,25 +58,18 @@ UNSUPPORTED_SUFFIXES = {
 }
 
 
-def tokenize(text: str) -> list[Token]:
-    return [
-        Token(
-            kind=match.lastgroup,
-            value=match.group(),
-            start=match.start(),
-            end=match.end(),
-        )
-        for match in TOKEN_PATTERN.finditer(text)
-        if match.lastgroup not in {"space", "comment"}
-    ]
+class Token:
+    def __init__(self, kind, value, start, end):
+        self.kind = kind
+        self.value = value
+        self.start = start
+        self.end = end
 
+    def is_word(self, value):
+        return self.kind == "word" and self.value.upper() == value
 
-def is_word(token: Token, value: str) -> bool:
-    return token.kind == "word" and token.value.upper() == value
-
-
-def is_symbol(token: Token, value: str) -> bool:
-    return token.kind == "symbol" and token.value == value
+    def is_symbol(self, value):
+        return self.kind == "symbol" and self.value == value
 
 
 class TokenBundle:
@@ -126,7 +111,7 @@ class Document:
                 if following.kind == "word" and following.value.upper() in UNSUPPORTED_SUFFIXES:
                     raise ExtractionError
 
-                if is_symbol(following, ";"):
+                if following.is_symbol(";"):
                     end = following.end
                     next_index += 1
 
@@ -144,7 +129,7 @@ class Document:
     def is_start(self, tokens, index):
         token = tokens[index]
 
-        if not is_word(token, "CREATE"):
+        if not token.is_word("CREATE"):
             return False
 
         line_start = self.text.rfind("\n", 0, token.start) + 1
@@ -166,14 +151,14 @@ class Document:
             token = tokens[index]
 
             if depth == 0:
-                if is_symbol(token, ";"):
+                if token.is_symbol(";"):
                     break
-                if is_word(token, "CREATE") or is_word(token, "ALTER"):
+                if token.is_word("CREATE") or token.is_word("ALTER"):
                     break
 
-            if is_symbol(token, "("):
+            if token.is_symbol("("):
                 depth += 1
-            elif is_symbol(token, ")"):
+            elif token.is_symbol(")"):
                 depth -= 1
                 if depth == 0:
                     return index
