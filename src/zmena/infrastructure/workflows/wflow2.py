@@ -41,8 +41,6 @@ CREATE_TABLE_PREFIX = re.compile(
     re.IGNORECASE,
 )
 
-# Это защитный список распространённых продолжений,
-# не полная грамматика всех SQL-диалектов.
 UNSUPPORTED_SUFFIXES = {
     "AS",
     "USING",
@@ -89,15 +87,28 @@ def is_symbol(token: Token, value: str) -> bool:
     return token.kind == "symbol" and token.value == value
 
 
+class TokenBundle:
+    def __init__(self, text):
+        self.text = text
+
+    def tokens(self):
+        return [
+            Token(match.lastgroup, match.group(), match.start(), match.end())
+            for match in TOKEN_PATTERN.finditer(self.text)
+            if match.lastgroup not in {"space", "comment"}
+        ]
+
+
 class Document:
     def __init__(self, text):
         self.text = text
 
     def tables(self):
-        tokens = tokenize(text)
-        fragments: list[SqlFragment] = []
+        fragments = []
         index = 0
 
+        bundle = TokenBundle(self.text)
+        tokens = bundle.tokens()
         while index < len(tokens):
             token = tokens[index]
 
@@ -155,12 +166,8 @@ class Document:
             token = tokens[index]
 
             if depth == 0:
-                if is_word(token, "AS"):
-                    raise ExtractionError
-
                 if is_symbol(token, ";"):
                     break
-
                 if is_word(token, "CREATE") or is_word(token, "ALTER"):
                     break
 
