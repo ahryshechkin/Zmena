@@ -89,8 +89,11 @@ def is_symbol(token: Token, value: str) -> bool:
     return token.kind == "symbol" and token.value == value
 
 
-class CreateTableExtractor:
-    def extract(self, text: str) -> list[SqlFragment]:
+class Document:
+    def __init__(self, text):
+        self.text = text
+
+    def tables(self):
         tokens = tokenize(text)
         fragments: list[SqlFragment] = []
         index = 0
@@ -98,11 +101,11 @@ class CreateTableExtractor:
         while index < len(tokens):
             token = tokens[index]
 
-            if not self._is_start(text, tokens, index):
+            if not self.is_start(tokens, index):
                 index += 1
                 continue
 
-            closing_index = self._find_closing_parenthesis(tokens, index)
+            closing_index = self.find_closing_parenthesis(tokens, index)
             next_index = closing_index + 1
             end = tokens[closing_index].end
 
@@ -118,7 +121,7 @@ class CreateTableExtractor:
 
             fragments.append(
                 SqlFragment(
-                    text=text[token.start : end],
+                    text=self.text[token.start : end],
                     start=token.start,
                     end=end,
                 )
@@ -127,23 +130,16 @@ class CreateTableExtractor:
 
         return fragments
 
-    @staticmethod
-    def _is_start(
-        text: str,
-        tokens: list[Token],
-        index: int,
-    ) -> bool:
+    def is_start(self, tokens, index):
         token = tokens[index]
 
         if not is_word(token, "CREATE"):
             return False
 
-        line_start = text.rfind("\n", 0, token.start) + 1
-        if text[line_start : token.start].strip():
+        line_start = self.text.rfind("\n", 0, token.start) + 1
+        if self.text[line_start : token.start].strip():
             return False
 
-        # Между ключевыми словами допускаются SQL-комментарии:
-        # проверяем последовательность значимых токенов.
         words = []
         for candidate in tokens[index : index + 5]:
             if candidate.kind != "word":
@@ -152,11 +148,7 @@ class CreateTableExtractor:
 
         return CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
 
-    @staticmethod
-    def _find_closing_parenthesis(
-        tokens: list[Token],
-        start: int,
-    ) -> int:
+    def find_closing_parenthesis(self, tokens, start):
         depth = 0
 
         for index in range(start + 1, len(tokens)):
@@ -182,7 +174,7 @@ class CreateTableExtractor:
         raise ExtractionError
 
 
-document = """
+text = """
 print("before")
 
 CREATE TABLE public.events (
@@ -196,5 +188,6 @@ print("after")
 CREATE INDEX events_id_idx ON public.events (id)
 """
 
-r = CreateTableExtractor().extract(document)
+document = Document(text)
+r = document.tables()
 print(r)
