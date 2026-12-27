@@ -47,6 +47,9 @@ class Token:
         self.start = start
         self.end = end
 
+    def __repr__(self) -> str:
+        return f"Token(kind={self.kind},value={self.value},start={self.start},end={self.end})"
+
     def is_word(self, value):
         return self.kind == "word" and self.value.upper() == value
 
@@ -69,15 +72,22 @@ class Token:
     def find_table_end(self, tokens):
         depth = 0
         start = tokens.index(self) + 1
-        for index, token in enumerate(tokens[start:], start=start):
+
+        for index in range(start, len(tokens)):
+            token = tokens[index]
+
             if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
                 break
+
             if token.is_symbol("("):
                 depth += 1
-            if token.is_symbol(")"):
+            elif token.is_symbol(")"):
                 depth -= 1
                 if depth == 0:
-                    return index, token
+                    next_index = index + 1
+                    if next_index < len(tokens) and tokens[next_index].is_symbol(";"):
+                        return tokens[next_index]
+                    return token
 
         raise ExtractionError
 
@@ -128,26 +138,16 @@ class Document:
                 index += 1
                 continue
 
-            token.find_table_end(tokens)
-
-            closing_index = self.find_closing_parenthesis(index, tokens)
-            next_index = closing_index + 1
-            end = tokens[closing_index].end
-
-            if next_index < len(tokens):
-                following = tokens[next_index]
-                if following.is_symbol(";"):
-                    end = following.end
-                    next_index += 1
+            t = token.find_table_end(tokens)
 
             tables.append(
                 SqlFragment(
-                    text=self.text[token.start : end],
+                    text=self.text[token.start : t.end],
                     start=token.start,
-                    end=end,
+                    end=t.end,
                 )
             )
-            index = next_index
+            index = tokens.index(t)
 
         return tables
 
@@ -194,7 +194,7 @@ CREATE TABLE public.events (
     id BIGINT NOT NULL,
     amount NUMERIC(18, 2),
     note TEXT DEFAULT ')'
-)
+);
 
 print("after")
 
