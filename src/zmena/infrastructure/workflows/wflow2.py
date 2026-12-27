@@ -13,26 +13,6 @@ class SqlFragment:
     end: int
 
 
-TOKEN_PATTERN = re.compile(
-    r"""
-      (?P<space>\s+) |
-      (?P<comment>--[^\n]*|\#[^\n]*|/\*[\s\S]*?\*/) |
-      (?P<triple>\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?''') |
-      (?P<single>'(?:''|\\[\s\S]|[^'\\])*') |
-      (?P<double>"(?:""|\\[\s\S]|[^"\\])*") |
-      (?P<backtick>`(?:``|[^`])*`) |
-      (?P<word>[A-Za-z_][A-Za-z_0-9$]*) |
-      (?P<symbol>\S) |
-    """,
-    re.VERBOSE,
-)
-
-CREATE_TABLE_PREFIX = re.compile(
-    r"CREATE\s+(?:(?:GLOBAL|LOCAL)\s+)?"
-    r"(?:(?:TEMP|TEMPORARY|UNLOGGED)\s+)?TABLE\b",
-    re.IGNORECASE,
-)
-
 UNSUPPORTED_SUFFIXES = {
     "AS",
     "USING",
@@ -73,49 +53,62 @@ class Token:
 
 
 class TokenBundle:
+    TOKEN_PATTERN = re.compile(
+        r"""
+          (?P<space>\s+) |
+          (?P<comment>--[^\n]*|\#[^\n]*|/\*[\s\S]*?\*/) |
+          (?P<triple>\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?''') |
+          (?P<single>'(?:''|\\[\s\S]|[^'\\])*') |
+          (?P<double>"(?:""|\\[\s\S]|[^"\\])*") |
+          (?P<backtick>`(?:``|[^`])*`) |
+          (?P<word>[A-Za-z_][A-Za-z_0-9$]*) |
+          (?P<symbol>\S) |
+        """,
+        re.VERBOSE,
+    )
+
     def __init__(self, text):
         self.text = text
 
     def tokens(self):
         return [
             Token(match.lastgroup, match.group(), match.start(), match.end())
-            for match in TOKEN_PATTERN.finditer(self.text)
+            for match in self.TOKEN_PATTERN.finditer(self.text)
             if match.lastgroup not in {"space", "comment"}
         ]
 
 
 class Document:
+    CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
+
     def __init__(self, text):
         self.text = text
 
     def tables(self):
-        fragments = []
-        index = 0
+        tables = []
 
         bundle = TokenBundle(self.text)
         tokens = bundle.tokens()
+
+        index = 0
         while index < len(tokens):
             token = tokens[index]
 
-            if not self.is_start(tokens, index):
+            if not self.is_start(index, tokens):
                 index += 1
                 continue
 
-            closing_index = self.find_closing_parenthesis(tokens, index)
+            closing_index = self.find_closing_parenthesis(index, tokens)
             next_index = closing_index + 1
             end = tokens[closing_index].end
 
             if next_index < len(tokens):
                 following = tokens[next_index]
-
-                if following.kind == "word" and following.value.upper() in UNSUPPORTED_SUFFIXES:
-                    raise ExtractionError
-
                 if following.is_symbol(";"):
                     end = following.end
                     next_index += 1
 
-            fragments.append(
+            tables.append(
                 SqlFragment(
                     text=self.text[token.start : end],
                     start=token.start,
@@ -124,9 +117,9 @@ class Document:
             )
             index = next_index
 
-        return fragments
+        return tables
 
-    def is_start(self, tokens, index):
+    def is_start(self, index, tokens):
         token = tokens[index]
 
         if not token.is_word("CREATE"):
@@ -137,28 +130,24 @@ class Document:
             return False
 
         words = []
-        for candidate in tokens[index : index + 5]:
+        for candidate in tokens[index : index + 2]:
             if candidate.kind != "word":
                 break
             words.append(candidate.value)
 
-        return CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
+        return self.CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
 
-    def find_closing_parenthesis(self, tokens, start):
+    def find_closing_parenthesis(self, start, tokens):
         depth = 0
 
         for index in range(start + 1, len(tokens)):
             token = tokens[index]
 
-            if depth == 0:
-                if token.is_symbol(";"):
-                    break
-                if token.is_word("CREATE") or token.is_word("ALTER"):
-                    break
-
+            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
+                break
             if token.is_symbol("("):
                 depth += 1
-            elif token.is_symbol(")"):
+            if token.is_symbol(")"):
                 depth -= 1
                 if depth == 0:
                     return index
