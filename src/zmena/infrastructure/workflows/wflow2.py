@@ -39,6 +39,8 @@ UNSUPPORTED_SUFFIXES = {
 
 
 class Token:
+    CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
+
     def __init__(self, kind, value, start, end):
         self.kind = kind
         self.value = value
@@ -50,6 +52,34 @@ class Token:
 
     def is_symbol(self, value):
         return self.kind == "symbol" and self.value == value
+
+    def is_table_begin(self, tokens):
+        if not self.is_word("CREATE"):
+            return False
+
+        index = tokens.index(self)
+        words = []
+        for token in tokens[index:index + 2]:  # fmt: skip
+            if token.kind != "word":
+                break
+            words.append(token.value)
+
+        return self.CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
+
+    def find_table_end(self, tokens):
+        depth = 0
+        start = tokens.index(self) + 1
+        for index, token in enumerate(tokens[start:], start=start):
+            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
+                break
+            if token.is_symbol("("):
+                depth += 1
+            if token.is_symbol(")"):
+                depth -= 1
+                if depth == 0:
+                    return index, token
+
+        raise ExtractionError
 
 
 class TokenBundle:
@@ -97,6 +127,8 @@ class Document:
             if not self.is_start(index, tokens):
                 index += 1
                 continue
+
+            token.find_table_end(tokens)
 
             closing_index = self.find_closing_parenthesis(index, tokens)
             next_index = closing_index + 1
