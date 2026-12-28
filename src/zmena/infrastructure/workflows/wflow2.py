@@ -39,14 +39,20 @@ UNSUPPORTED_SUFFIXES = {
 
 
 class Token:
-    def __init__(self, kind, value, start, end):
+    def __init__(self, kind, value, begin, stop):
         self.kind = kind
         self.value = value
-        self.start = start
-        self.end = end
+        self.begin = begin
+        self.stop = stop
 
     def __repr__(self) -> str:
-        return f"Token(kind={self.kind},value={self.value},start={self.start},end={self.end})"
+        return f"Token(kind={self.kind},value={self.value},begin={self.begin},stop={self.stop})"
+
+    def start(self):
+        return self.begin
+
+    def end(self):
+        return self.stop
 
     def is_word(self, value):
         return self.kind == "word" and self.value.upper() == value
@@ -150,9 +156,9 @@ class Document:
 
             tables.append(
                 SqlFragment(
-                    text=self.text[stoken.start:etoken.end],
-                    start=stoken.start,
-                    end=etoken.end,
+                    text=self.text[stoken.start():etoken.end()],
+                    start=stoken.start(),
+                    end=etoken.end(),
                 )
             )  # fmt: skip
             index = tokens.index(etoken)
