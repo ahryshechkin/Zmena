@@ -39,8 +39,6 @@ UNSUPPORTED_SUFFIXES = {
 
 
 class Token:
-    CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
-
     def __init__(self, kind, value, start, end):
         self.kind = kind
         self.value = value
@@ -55,41 +53,6 @@ class Token:
 
     def is_symbol(self, value):
         return self.kind == "symbol" and self.value == value
-
-    def is_table_begin(self, tokens):
-        if not self.is_word("CREATE"):
-            return False
-
-        index = tokens.index(self)
-        words = []
-        for token in tokens[index:index + 2]:  # fmt: skip
-            if token.kind != "word":
-                break
-            words.append(token.value)
-
-        return self.CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
-
-    def find_table_end(self, tokens):
-        depth = 0
-        start = tokens.index(self) + 1
-
-        for index in range(start, len(tokens)):
-            token = tokens[index]
-
-            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
-                break
-
-            if token.is_symbol("("):
-                depth += 1
-            elif token.is_symbol(")"):
-                depth -= 1
-                if depth == 0:
-                    next_index = index + 1
-                    if next_index < len(tokens) and tokens[next_index].is_symbol(";"):
-                        return tokens[next_index]
-                    return token
-
-        raise ExtractionError
 
 
 class TokenBundle:
@@ -118,9 +81,53 @@ class TokenBundle:
         ]
 
 
-class Document:
+class TableBounds:
     CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
 
+    def __init__(self, index, tokens):
+        self.index = index
+        self.tokens = tokens
+
+    def is_start(self):
+        token = self.tokens[self.index]
+
+        if not token.is_word("CREATE"):
+            return False
+
+        keywords = []
+        for candidate in self.tokens[self.index:self.index + 2]:  # fmt: skip
+            if candidate.kind != "word":
+                break
+            keywords.append(candidate.value)
+
+        return self.CREATE_TABLE_PREFIX.match(" ".join(keywords)) is not None
+
+    def find_start(self):
+        return self.tokens[self.index]
+
+    def find_end(self):
+        depth = 0
+
+        for index in range(self.index + 1, len(self.tokens)):
+            token = self.tokens[index]
+
+            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
+                break
+
+            if token.is_symbol("("):
+                depth += 1
+            elif token.is_symbol(")"):
+                depth -= 1
+                if depth == 0:
+                    next_index = index + 1
+                    if next_index < len(self.tokens) and self.tokens[next_index].is_symbol(";"):
+                        return self.tokens[next_index]
+                    return token
+
+        raise ExtractionError
+
+
+class Document:
     def __init__(self, text):
         self.text = text
 
@@ -132,59 +139,25 @@ class Document:
 
         index = 0
         while index < len(tokens):
-            token = tokens[index]
+            bounds = TableBounds(index, tokens)
 
-            if not self.is_start(index, tokens):
+            if not bounds.is_start():
                 index += 1
                 continue
 
-            t = token.find_table_end(tokens)
+            stoken = bounds.find_start()
+            etoken = bounds.find_end()
 
             tables.append(
                 SqlFragment(
-                    text=self.text[token.start : t.end],
-                    start=token.start,
-                    end=t.end,
+                    text=self.text[stoken.start:etoken.end],
+                    start=stoken.start,
+                    end=etoken.end,
                 )
-            )
-            index = tokens.index(t)
+            )  # fmt: skip
+            index = tokens.index(etoken)
 
         return tables
-
-    def is_start(self, index, tokens):
-        token = tokens[index]
-
-        if not token.is_word("CREATE"):
-            return False
-
-        line_start = self.text.rfind("\n", 0, token.start) + 1
-        if self.text[line_start : token.start].strip():
-            return False
-
-        words = []
-        for candidate in tokens[index : index + 2]:
-            if candidate.kind != "word":
-                break
-            words.append(candidate.value)
-
-        return self.CREATE_TABLE_PREFIX.match(" ".join(words)) is not None
-
-    def find_closing_parenthesis(self, start, tokens):
-        depth = 0
-
-        for index in range(start + 1, len(tokens)):
-            token = tokens[index]
-
-            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
-                break
-            if token.is_symbol("("):
-                depth += 1
-            if token.is_symbol(")"):
-                depth -= 1
-                if depth == 0:
-                    return index
-
-        raise ExtractionError
 
 
 text = """
