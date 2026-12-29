@@ -1,44 +1,30 @@
-import sqlglot
-from sqlglot import exp
-
-from zmena.domain.sql_intake.kinds.sql_object import SQLObjectKind
+from zmena.domain.sql_intake.bounds.table import TableBounds
+from zmena.domain.sql_intake.core.snippet import Snippet
+from zmena.domain.sql_intake.core.token_bundle import TokenBundle
 
 
 class Document:
-    def __init__(self, text: str) -> None:
-        self.ast: list[exp.Expr | None] = sqlglot.parse(text)
+    def __init__(self, text):
+        self.text = text
 
-    def alters(self) -> list[exp.Alter]:
-        return [statement for statement in self.ast if isinstance(statement, exp.Alter)]
+    def tables(self):
+        tables = []
 
-    def indices(self) -> list[exp.Create]:
-        return [
-            statement
-            for statement in self.ast
-            if isinstance(statement, exp.Create)
-            if statement.kind == SQLObjectKind.INDEX
-        ]
+        bundle = TokenBundle(self.text)
+        tokens = bundle.tokens()
 
-    def tables(self) -> list[exp.Create]:
-        return [
-            statement
-            for statement in self.ast
-            if isinstance(statement, exp.Create)
-            if statement.kind == SQLObjectKind.TABLE
-        ]
+        index = 0
+        while index < len(tokens):
+            bounds = TableBounds(index, tokens)
 
-    def views(self) -> list[exp.Create]:
-        return [
-            statement
-            for statement in self.ast
-            if isinstance(statement, exp.Create)
-            if statement.kind == SQLObjectKind.VIEW
-        ]
+            if not bounds.is_start():
+                index += 1
+                continue
 
-    def summary(self) -> dict[str, int]:
-        return {
-            "alters": len(self.alters()),
-            "indices": len(self.indices()),
-            "tables": len(self.tables()),
-            "views": len(self.views()),
-        }
+            stoken = bounds.find_start()
+            etoken = bounds.find_end()
+            tables.append(Snippet(self.text, stoken.start(), etoken.end()))
+
+            index = tokens.index(etoken)
+
+        return tables
