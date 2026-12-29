@@ -4,7 +4,7 @@ from zmena.domain.sql_intake.exceptions.extraction_error import ExtractionError
 
 
 class TableBounds:
-    CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
+    CREATE_TABLE_PREFIX = re.compile(r"""CREATE\s+TABLE\b""", re.IGNORECASE)
 
     def __init__(self, index, tokens):
         self.index = index
