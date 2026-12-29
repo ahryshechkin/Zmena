@@ -2,16 +2,18 @@ import re
 
 
 class ColumnSpec:
-    PATTERN = re.compile(
-        r"^(?P<name>\w+)\s+"
-        r"(?P<data_type>\w+(?:\(\d+\))?)"
-        r"(?:\s+(?P<constraint>not\s+null))?"
-        r"(?:\s+null)?$",
-        re.IGNORECASE,
+    COLUMN = re.compile(
+        r"""
+            ^(?P<name>\w+)\s+
+            (?P<data_type>\w+(?:\(\d+\))?)
+            (?:\s+(?P<constraint>not\s+null))?
+            (?:\s+null)?$
+        """,
+        re.IGNORECASE | re.VERBOSE,
     )
 
     def __init__(self, line: str) -> None:
-        self.match: re.Match[str] | None = self.PATTERN.search(line)
+        self.match: re.Match[str] | None = self.COLUMN.search(line)
 
     def __repr__(self) -> str:
         return f"ColumnSpec(line={self.match.string})"
