@@ -1,9 +1,7 @@
 import re
 from dataclasses import dataclass
 
-
-class ExtractionError(ValueError):
-    pass
+from zmena.domain.sql_intake.bounds.table import TableBounds
 
 
 @dataclass(frozen=True)
@@ -11,31 +9,6 @@ class SqlFragment:
     text: str
     start: int
     end: int
-
-
-UNSUPPORTED_SUFFIXES = {
-    "AS",
-    "USING",
-    "WITH",
-    "WITHOUT",
-    "INHERITS",
-    "PARTITION",
-    "PARTITIONED",
-    "CLUSTER",
-    "CLUSTERED",
-    "LOCATION",
-    "TABLESPACE",
-    "COMMENT",
-    "OPTIONS",
-    "TBLPROPERTIES",
-    "STORED",
-    "ROW",
-    "ENGINE",
-    "DEFAULT",
-    "CHARACTER",
-    "COLLATE",
-    "ON",
-}
 
 
 class Token:
@@ -87,52 +60,6 @@ class TokenBundle:
         ]
 
 
-class TableBounds:
-    CREATE_TABLE_PREFIX = re.compile(r"CREATE\s+TABLE\b", re.IGNORECASE)
-
-    def __init__(self, index, tokens):
-        self.index = index
-        self.tokens = tokens
-
-    def is_start(self):
-        token = self.tokens[self.index]
-
-        if not token.is_word("CREATE"):
-            return False
-
-        keywords = []
-        for candidate in self.tokens[self.index:self.index + 2]:  # fmt: skip
-            if candidate.kind != "word":
-                break
-            keywords.append(candidate.value)
-
-        return self.CREATE_TABLE_PREFIX.match(" ".join(keywords)) is not None
-
-    def find_start(self):
-        return self.tokens[self.index]
-
-    def find_end(self):
-        depth = 0
-
-        for index in range(self.index + 1, len(self.tokens)):
-            token = self.tokens[index]
-
-            if depth == 0 and (token.is_word("CREATE") or token.is_symbol(";")):
-                break
-
-            if token.is_symbol("("):
-                depth += 1
-            elif token.is_symbol(")"):
-                depth -= 1
-                if depth == 0:
-                    next_index = index + 1
-                    if next_index < len(self.tokens) and self.tokens[next_index].is_symbol(";"):
-                        return self.tokens[next_index]
-                    return token
-
-        raise ExtractionError
-
-
 class Document:
     def __init__(self, text):
         self.text = text
@@ -153,7 +80,6 @@ class Document:
 
             stoken = bounds.find_start()
             etoken = bounds.find_end()
-
             tables.append(
                 SqlFragment(
                     text=self.text[stoken.start():etoken.end()],
@@ -161,6 +87,7 @@ class Document:
                     end=etoken.end(),
                 )
             )  # fmt: skip
+
             index = tokens.index(etoken)
 
         return tables
