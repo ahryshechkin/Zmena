@@ -1,21 +1,21 @@
 class Token:
-    def __init__(self, kind, value, begin, stop):
-        self.kind = kind
-        self.value = value
-        self.begin = begin
-        self.stop = stop
+    def __init__(self, kind: str, value: str, begin: int, stop: int) -> None:
+        self.kind: str = kind
+        self.value: str = value
+        self.begin: int = begin
+        self.stop: int = stop
 
     def __repr__(self) -> str:
         return f"Token(kind={self.kind},value={self.value},begin={self.begin},stop={self.stop})"
 
-    def start(self):
+    def start(self) -> int:
         return self.begin
 
-    def end(self):
+    def end(self) -> int:
         return self.stop
 
-    def is_word(self, value):
+    def is_word(self, value: str) -> bool:
         return self.kind == "word" and self.value.upper() == value
 
-    def is_symbol(self, value):
+    def is_symbol(self, value: str) -> bool:
         return self.kind == "symbol" and self.value == value
