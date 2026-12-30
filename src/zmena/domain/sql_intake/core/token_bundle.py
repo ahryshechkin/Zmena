@@ -18,10 +18,10 @@ class TokenBundle:
         re.VERBOSE,
     )
 
-    def __init__(self, text):
-        self.text = text
+    def __init__(self, text: str) -> None:
+        self.text: str = text
 
-    def tokens(self):
+    def tokens(self) -> list[Token]:
         return [
             Token(match.lastgroup, match.group(), match.start(), match.end())
             for match in self.TOKEN.finditer(self.text)

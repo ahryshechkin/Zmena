@@ -1,6 +1,6 @@
 class Token:
-    def __init__(self, kind: str, value: str, begin: int, stop: int) -> None:
-        self.kind: str = kind
+    def __init__(self, kind: str | None, value: str, begin: int, stop: int) -> None:
+        self.kind: str | None = kind
         self.value: str = value
         self.begin: int = begin
         self.stop: int = stop
