@@ -21,6 +21,9 @@ class TokenBundle:
     def __init__(self, text: str) -> None:
         self.text: str = text
 
+    def __repr__(self) -> str:
+        return f"TokenBundle(text={len(self.text)})"
+
     def tokens(self) -> list[Token]:
         return [
             Token(match.lastgroup, match.group(), match.start(), match.end())
