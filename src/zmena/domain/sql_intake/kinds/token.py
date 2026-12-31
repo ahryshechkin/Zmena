@@ -11,3 +11,7 @@ class TokenKind(StrEnum):
     TRIPLE = "triple"
     WORD = "word"
     UNDEFINED = "undefined"
+
+    @classmethod
+    def _missing_(cls, value: object) -> TokenKind:  # noqa: ARG003
+        return cls.UNDEFINED
