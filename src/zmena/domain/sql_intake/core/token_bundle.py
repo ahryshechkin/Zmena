@@ -1,6 +1,7 @@
 import re
 
 from zmena.domain.sql_intake.core.token import Token
+from zmena.domain.sql_intake.kinds.token import TokenKind
 
 
 class TokenBundle:
@@ -28,5 +29,5 @@ class TokenBundle:
         return [
             Token(match.lastgroup, match.group(), match.start(), match.end())
             for match in self.TOKEN.finditer(self.text)
-            if match.lastgroup not in {"space", "comment"}
+            if match.lastgroup not in {TokenKind.COMMENT, TokenKind.SPACE}
         ]

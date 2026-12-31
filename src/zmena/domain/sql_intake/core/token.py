@@ -18,7 +18,7 @@ class Token:
         return self.stop
 
     def is_word(self, value: str) -> bool:
-        return self.kind == "word" and self.value.upper() == value
+        return self.kind == TokenKind.WORD and self.value.upper() == value
 
     def is_symbol(self, value: str) -> bool:
-        return self.kind == "symbol" and self.value == value
+        return self.kind == TokenKind.SYMBOL and self.value == value
