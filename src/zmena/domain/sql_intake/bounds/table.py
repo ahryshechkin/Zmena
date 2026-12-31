@@ -1,6 +1,7 @@
 import re
 
 from zmena.domain.sql_intake.exceptions.extraction_error import ExtractionError
+from zmena.domain.sql_intake.kinds.token import TokenKind
 
 
 class TableBounds:
@@ -18,7 +19,7 @@ class TableBounds:
 
         keywords = []
         for candidate in self.tokens[self.index:self.index + 2]:  # fmt: skip
-            if candidate.kind != "word":
+            if candidate.kind != TokenKind.WORD:
                 break
             keywords.append(candidate.value)
 
