@@ -18,7 +18,6 @@ class SQLTableDefinition:
 
     def columns(self):
         ast = sqlglot.parse_one(self.ddl)
+        cols = [Column(column_def) for column_def in ast.find_all(sqlglot.exp.ColumnDef)]
 
-        columns = [Column(column_def) for column_def in ast.find_all(sqlglot.exp.ColumnDef)]
-
-        return [column.normalized_text() for column in columns]
+        return [col.normalized() for col in cols]

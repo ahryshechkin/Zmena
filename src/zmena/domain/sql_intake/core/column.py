@@ -5,6 +5,6 @@ class Column:
     def __repr__(self):
         return f"Column(text={self.text})"
 
-    def normalized_text(self):
+    def normalized(self):
         name, rest = self.text.split(maxsplit=1)
         return f"{name.lower()} {rest.upper()}"
