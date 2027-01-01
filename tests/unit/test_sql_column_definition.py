@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from zmena.domain.sql_intake.core.sql_column_definition import SQLColumnDefinition
+from zmena.domain.sql_intake.core.column import SQLColumnDefinition
 
 
 class TestSQLColumnDefinition(unittest.TestCase):
