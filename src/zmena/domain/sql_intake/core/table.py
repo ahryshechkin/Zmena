@@ -3,12 +3,12 @@ import sqlglot
 from zmena.domain.sql_intake.core.column import Column
 
 
-class SQLTableDefinition:
+class Table:
     def __init__(self, ddl):
         self.ddl = ddl
 
     def __repr__(self):
-        return f"SQLTableDefinition(length={len(self.ddl)})"
+        return f"Table(length={len(self.ddl)})"
 
     def name(self):
         ast = sqlglot.parse_one(self.ddl)

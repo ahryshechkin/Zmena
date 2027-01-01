@@ -1,6 +1,6 @@
 import unittest
 
-from zmena.domain.sql_intake.core.sql_table_definition import SQLTableDefinition
+from zmena.domain.sql_intake.core.table import SQLTableDefinition
 
 
 class TestSQLTableDefinition(unittest.TestCase):
