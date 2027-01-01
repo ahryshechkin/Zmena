@@ -1,6 +1,6 @@
 import sqlglot
 
-from zmena.domain.sql_intake.core.sql_column_definition import SQLColumnDefinition
+from zmena.domain.sql_intake.core.column import Column
 
 
 class SQLTableDefinition:
@@ -19,8 +19,6 @@ class SQLTableDefinition:
     def columns(self):
         ast = sqlglot.parse_one(self.ddl)
 
-        definitions = [
-            SQLColumnDefinition(column_def) for column_def in ast.find_all(sqlglot.exp.ColumnDef)
-        ]
+        columns = [Column(column_def) for column_def in ast.find_all(sqlglot.exp.ColumnDef)]
 
-        return [definition.normalized_text() for definition in definitions]
+        return [column.normalized_text() for column in columns]
