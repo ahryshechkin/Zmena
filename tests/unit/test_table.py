@@ -1,11 +1,11 @@
 import unittest
 
-from zmena.domain.sql_intake.core.table import SQLTableDefinition
+from zmena.domain.sql_intake.core.table import Table
 
 
-class TestSQLTableDefinition(unittest.TestCase):
+class TestTable(unittest.TestCase):
     def test_all_columns_in_order(self):
-        table_definition = SQLTableDefinition("""
+        table = Table("""
         CREATE TABLE tab_01 (
             col_01 INT NOT NULL,
             col_02 VARCHAR(50) NOT NULL,
@@ -19,19 +19,19 @@ class TestSQLTableDefinition(unittest.TestCase):
                 "col_02 VARCHAR(50) NOT NULL",
                 "col_03 VARCHAR(200)",
             ],
-            table_definition.columns(),
+            table.columns(),
         )
 
     def test_empty_table(self):
-        table_definition = SQLTableDefinition("""CREATE TABLE tab_01 ();""")
-        self.assertEqual(table_definition.columns(), [])
+        table = Table("""CREATE TABLE tab_01 ();""")
+        self.assertEqual(table.columns(), [])
 
     def test_name(self):
-        table_definition = SQLTableDefinition("""CREATE TABLE tab_01 ();""")
-        self.assertEqual("tab_01", table_definition.name())
+        table = Table("""CREATE TABLE tab_01 ();""")
+        self.assertEqual("tab_01", table.name())
 
     def test_one_line_definition(self):
-        table_definition = SQLTableDefinition("""
+        table = Table("""
         CREATE TABLE tab_01 (col_01 INT NOT NULL, col_02 VARCHAR(50) NOT NULL, col_03 VARCHAR(200));
         """)
 
@@ -41,15 +41,15 @@ class TestSQLTableDefinition(unittest.TestCase):
                 "col_02 VARCHAR(50) NOT NULL",
                 "col_03 VARCHAR(200)",
             ],
-            table_definition.columns(),
+            table.columns(),
         )
 
     def test_repr_execution(self):
-        table_definition = SQLTableDefinition("""CREATE TABLE tab_01 ();""")
-        self.assertEqual("SQLTableDefinition(length=23)", repr(table_definition))
+        table = Table("""CREATE TABLE tab_01 ();""")
+        self.assertEqual("Table(text=23)", repr(table))
 
     def test_rough_unaligned_definition(self):
-        table_definition = SQLTableDefinition("""
+        table = Table("""
         CREATE TABLE tab_01 (
             col_01 INT        NOT NULL    ,
                              col_02 VARCHAR             ( 50) not     null,
@@ -63,14 +63,14 @@ class TestSQLTableDefinition(unittest.TestCase):
                 "col_02 VARCHAR(50) NOT NULL",
                 "col_03 VARCHAR(200)",
             ],
-            table_definition.columns(),
+            table.columns(),
         )
 
     def test_single_column(self):
-        table_definition = SQLTableDefinition("""
+        table = Table("""
         CREATE TABLE tab_01 (
             col_01 INT NOT NULL
         );
         """)
 
-        self.assertEqual(["col_01 INT NOT NULL"], table_definition.columns())
+        self.assertEqual(["col_01 INT NOT NULL"], table.columns())
