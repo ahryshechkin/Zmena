@@ -5,10 +5,10 @@ from zmena.domain.sql_intake.kinds.snippet import SnippetKind
 
 
 class Document:
-    def __init__(self, text):
-        self.text = text
+    def __init__(self, text: str) -> None:
+        self.text: str = text
 
-    def tables(self):
+    def tables(self) -> list[Snippet]:
         tables = []
 
         bundle = TokenBundle(self.text)
