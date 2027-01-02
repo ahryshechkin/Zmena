@@ -2,16 +2,17 @@ import re
 
 from zmena.domain.sql_intake.exceptions.extraction_error import ExtractionError
 from zmena.domain.sql_intake.kinds.token import TokenKind
+from zmena.domain.sql_intake.token import Token
 
 
 class TableBounds:
     CREATE_TABLE_PREFIX = re.compile(r"""CREATE\s+TABLE\b""", re.IGNORECASE)
 
-    def __init__(self, index, tokens):
-        self.index = index
-        self.tokens = tokens
+    def __init__(self, index: int, tokens: list[Token]) -> None:
+        self.index: int = index
+        self.tokens: list[Token] = tokens
 
-    def is_start(self):
+    def is_start(self) -> bool:
         token = self.tokens[self.index]
 
         if not token.is_word("CREATE"):
@@ -25,10 +26,10 @@ class TableBounds:
 
         return self.CREATE_TABLE_PREFIX.match(" ".join(keywords)) is not None
 
-    def find_start(self):
+    def find_start(self) -> Token:
         return self.tokens[self.index]
 
-    def find_end(self):
+    def find_end(self) -> Token:
         depth = 0
 
         for index in range(self.index + 1, len(self.tokens)):
