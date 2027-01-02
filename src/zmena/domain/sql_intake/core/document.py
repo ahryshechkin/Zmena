@@ -1,6 +1,7 @@
 from zmena.domain.sql_intake.bounds.table import TableBounds
 from zmena.domain.sql_intake.core.snippet import Snippet
 from zmena.domain.sql_intake.core.token_bundle import TokenBundle
+from zmena.domain.sql_intake.kinds.snippet import SnippetKind
 
 
 class Document:
@@ -23,7 +24,7 @@ class Document:
 
             stoken = bounds.find_start()
             etoken = bounds.find_end()
-            tables.append(Snippet(self.text, stoken.start(), etoken.end()))
+            tables.append(Snippet(SnippetKind.TABLE, self.text, stoken.start(), etoken.end()))
 
             index = tokens.index(etoken)
 
