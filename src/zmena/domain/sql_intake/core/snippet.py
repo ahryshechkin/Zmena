@@ -1,9 +1,12 @@
-class Snippet:
-    def __init__(self, kind, text, start, end):
-        self.kind = kind
-        self.text = text
-        self.start = start
-        self.end = end
+from zmena.domain.sql_intake.kinds.snippet import SnippetKind
 
-    def slice(self):
+
+class Snippet:
+    def __init__(self, kind: SnippetKind, text: str, start: int, end: int) -> None:
+        self.kind: SnippetKind = kind
+        self.text: str = text
+        self.start: int = start
+        self.end: int = end
+
+    def slice(self) -> str:
         return self.text[self.start:self.end]  # fmt: skip
