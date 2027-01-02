@@ -8,6 +8,9 @@ class Document:
     def __init__(self, text: str) -> None:
         self.text: str = text
 
+    def __repr__(self) -> str:
+        return f"Document(text={len(self.text)})"
+
     def tables(self) -> list[Snippet]:
         tables = []
 
