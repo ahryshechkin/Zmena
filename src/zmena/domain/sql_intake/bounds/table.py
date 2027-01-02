@@ -1,8 +1,8 @@
 import re
 
+from zmena.domain.sql_intake.core.token import Token
 from zmena.domain.sql_intake.exceptions.extraction_error import ExtractionError
 from zmena.domain.sql_intake.kinds.token import TokenKind
-from zmena.domain.sql_intake.token import Token
 
 
 class TableBounds:
@@ -11,6 +11,9 @@ class TableBounds:
     def __init__(self, index: int, tokens: list[Token]) -> None:
         self.index: int = index
         self.tokens: list[Token] = tokens
+
+    def __repr__(self) -> str:
+        return f"TableBounds(index={self.index},tokens={len(self.tokens)})"
 
     def is_start(self) -> bool:
         token = self.tokens[self.index]
