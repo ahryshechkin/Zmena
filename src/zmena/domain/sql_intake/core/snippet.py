@@ -1,5 +1,6 @@
 class Snippet:
-    def __init__(self, text, start, end):
+    def __init__(self, kind, text, start, end):
+        self.kind = kind
         self.text = text
         self.start = start
         self.end = end
