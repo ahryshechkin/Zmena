@@ -8,5 +8,8 @@ class Snippet:
         self.start: int = start
         self.end: int = end
 
+    def __repr__(self) -> str:
+        return f"Snippet(kind={self.kind},text={len(self.text)})"
+
     def slice(self) -> str:
         return self.text[self.start:self.end]  # fmt: skip
